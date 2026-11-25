@@ -676,7 +676,6 @@ export default {
   "lesson.guideExamples": "Examples",
   "lesson.firstTry": "Correct on the first try: {n} / {total}",
   "lesson.resultPercent": "Result: {pct}%",
-  "ws.reading": "Reading",
   "errors.NO_QUESTIONS": "This article has no quiz.",
   "errors.ATTEMPT_SUBMITTED": "This attempt was already submitted. Start a new one.",
   "rd.pageTitle": "Reading — Fleng",

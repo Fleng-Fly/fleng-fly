@@ -13,15 +13,17 @@ async function register(page) {
 
 const card = (page, title) => page.locator('.reading-card', { hasText: title });
 
-test('library lists both published demo articles and the sidebar links to Reading', async ({
+test('library lists both published demo articles; Reading is not in the sidebar but opens by URL', async ({
   page,
 }) => {
   await register(page);
-  await page.locator('#dashboard-sidebar').getByRole('link', { name: 'Reading' }).click();
-  await expect(page).toHaveURL(/\/reading\.html$/);
+  const sidebar = page.locator('#dashboard-sidebar');
+  await expect(sidebar.getByRole('link', { name: 'Reading' })).toHaveCount(0);
+  await expect(sidebar.locator('a[href="/reading.html"]')).toHaveCount(0);
+  await page.goto('/reading.html');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reading');
   await expect(page.locator('.reading-card')).toHaveCount(2);
-  await expect(page.locator('#dashboard-sidebar a[aria-current="page"]')).toHaveText('Reading');
+  await expect(sidebar.locator('a[aria-current="page"]')).toHaveCount(0);
   await expect(page.locator('#reading-count')).toBeHidden();
 });
 

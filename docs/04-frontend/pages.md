@@ -37,7 +37,7 @@ or client-invented learning totals are shown.
 
 ## Reading
 
-`reading.html` and `reading-article.html` use the shared workspace (sidebar link "Reading") and
+`reading.html` and `reading-article.html` use the shared workspace (no sidebar link: the pages are reachable by URL only) and
 `css/reading.css`, which reuses the Fleng tokens plus `lesson-button`/`lesson-option` from
 `lesson.css`. Modules: `reading-ui.js` (level badge, bookmark toggle), `reading-quiz.js` (pure
 helpers), `reading-sync.js` (rate-safe writer). Interface strings are the `rd.*` keys (EN/UK).

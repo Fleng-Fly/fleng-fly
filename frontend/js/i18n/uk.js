@@ -676,7 +676,6 @@ export default {
   "lesson.guideExamples": "Приклади",
   "lesson.firstTry": "З першої спроби правильно: {n} / {total}",
   "lesson.resultPercent": "Результат: {pct}%",
-  "ws.reading": "Читання",
   "errors.NO_QUESTIONS": "У цієї статті немає тесту.",
   "errors.ATTEMPT_SUBMITTED": "Цю спробу вже надіслано. Почніть нову.",
   "rd.pageTitle": "Читання — Fleng",
