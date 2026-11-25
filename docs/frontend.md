@@ -141,6 +141,34 @@ login/logout), the live backend-status badge from `GET /health` (polled every
 
 ## 5. Design system
 
+### Test completion
+
+`js/test-completion.js` and `css/test-completion.css` provide the shared
+result screen for Course Lessons, My Words Mixed Practice (including the
+Course Words Tests entry point), and Placement Test. Each page supplies a
+confirmed result and binds its own review, retry, and navigation actions.
+The shared lesson player opens `TestCompletionScreen` from confirmed lesson
+progress, regardless of the final task format. New lessons on that player
+inherit this behavior. The course page links completed lessons to
+`lesson.html?slug=…&view=results`, which opens and focuses their saved result.
+Lesson title, course title and level come from the lesson catalog response.
+The renderer has no API calls. Lesson completion and XP come from lesson
+progress, Placement uses its completed attempt, and Mixed Practice finishes
+when each word has an acknowledged review or a locally saved skip.
+
+The main pass advances after every saved answer or skip. Lessons and Placement
+resume the first unvisited question from server state. Lesson course mastery
+still requires every exercise to be correct. Optional Retry Mistakes begins
+a separate round from the result screen. Placement mistake practice is
+server-graded and excluded from the diagnostic history.
+
+First-try accuracy counts unique tasks answered correctly on their first
+attempt. Lesson and Mixed Practice mistake counts are unique tasks that needed
+correction, while retries count repeated attempts. Placement can show first-try
+accuracy from immutable saved outcomes. Lesson first outcomes are saved
+server-side. Mixed Practice and additional lesson retry details are tab-session
+data. Available metrics and mistake details vary with the data supplied by each test.
+
 Design tokens from `design/colors.md` and `design/typography.md` live in
 `:root` in `css/app.css` (dark `ink-*` palette, violet/cyan accents, semantic
 colors, radius, focus ring). Shared patterns: `.card`, `.btn`, `.field`,

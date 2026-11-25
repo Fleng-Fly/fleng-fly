@@ -1493,6 +1493,44 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
         }
       ],
       "title": "Answer"
+    },
+    "firstAnswer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Firstanswer"
+    },
+    "firstOutcome": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "correct",
+            "incorrect",
+            "skipped"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Firstoutcome"
+    },
+    "expectedAnswer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Expectedanswer"
     }
   },
   "type": "object",
@@ -1579,6 +1617,18 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
       ],
       "title": "Completedat"
     },
+    "testFinishedAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Testfinishedat"
+    },
     "exercisesTotal": {
       "type": "integer",
       "title": "Exercisestotal"
@@ -1597,6 +1647,14 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
       },
       "type": "array",
       "title": "Exercises"
+    },
+    "pendingExerciseIds": {
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "type": "array",
+      "title": "Pendingexerciseids"
     }
   },
   "type": "object",
@@ -1610,7 +1668,8 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     "exercisesTotal",
     "exercisesCompleted",
     "xpEarned",
-    "exercises"
+    "exercises",
+    "pendingExerciseIds"
   ],
   "title": "LessonProgressResponse",
   "description": "The caller's progress through a lesson."
@@ -1834,9 +1893,16 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
       "title": "Questionid"
     },
     "optionId": {
-      "type": "string",
-      "maxLength": 40,
-      "minLength": 1,
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ],
       "title": "Optionid"
     }
   },
@@ -1936,6 +2002,11 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
       "type": "string",
       "title": "Scoringversion"
     },
+    "practice": {
+      "type": "boolean",
+      "title": "Practice",
+      "default": false
+    },
     "startedAt": {
       "type": "string",
       "format": "date-time",
@@ -2009,7 +2080,14 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     },
     "answers": {
       "additionalProperties": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "type": "object",
       "title": "Answers"
@@ -2231,7 +2309,14 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
       "title": "Questionid"
     },
     "selectedOptionId": {
-      "type": "string",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "title": "Selectedoptionid"
     },
     "correctOptionId": {
@@ -2284,6 +2369,11 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     "scoringVersion": {
       "type": "string",
       "title": "Scoringversion"
+    },
+    "practice": {
+      "type": "boolean",
+      "title": "Practice",
+      "default": false
     },
     "startedAt": {
       "type": "string",
@@ -2545,14 +2635,6 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     },
     "xpHistory": {
       "$ref": "#/components/schemas/XPHistoryResponse"
-    },
-    "readingStudy": {
-      "$ref": "#/components/schemas/ReadingStudyResponse",
-      "default": {
-        "totalSeconds": 0,
-        "totalMinutes": 0,
-        "todaySeconds": 0
-      }
     }
   },
   "type": "object",
@@ -2572,1084 +2654,6 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
   ],
   "title": "ProgressResponse",
   "description": "Aggregate progress plus a per-course breakdown.\n\nNew fields are additive: existing clients that read only `lessonsStarted`,\n`lessonsCompleted`, `studyMinutes`, `lastActivityAt`, `updatedAt` and\n`userId` keep working."
-}
-```
-
-## ReadingAnswerPublic
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "text": {
-      "type": "string",
-      "title": "Text"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "text"
-  ],
-  "title": "ReadingAnswerPublic"
-}
-```
-
-## ReadingAnswersUpdate
-
-```json
-{
-  "properties": {
-    "answers": {
-      "additionalProperties": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "propertyNames": {
-        "format": "uuid"
-      },
-      "type": "object",
-      "maxProperties": 100,
-      "title": "Answers"
-    }
-  },
-  "type": "object",
-  "required": [
-    "answers"
-  ],
-  "title": "ReadingAnswersUpdate"
-}
-```
-
-## ReadingArticleDetail
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "slug": {
-      "type": "string",
-      "title": "Slug"
-    },
-    "title": {
-      "type": "string",
-      "title": "Title"
-    },
-    "description": {
-      "type": "string",
-      "title": "Description"
-    },
-    "level": {
-      "type": "string",
-      "enum": [
-        "A0",
-        "A1",
-        "A2",
-        "B1",
-        "B2"
-      ],
-      "title": "Level"
-    },
-    "readingMinutes": {
-      "type": "integer",
-      "title": "Readingminutes"
-    },
-    "coverImageUrl": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Coverimageurl"
-    },
-    "coverAlt": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Coveralt"
-    },
-    "category": {
-      "$ref": "#/components/schemas/ReadingCategoryRef"
-    },
-    "publishedAt": {
-      "anyOf": [
-        {
-          "type": "string",
-          "format": "date-time"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Publishedat"
-    },
-    "progress": {
-      "anyOf": [
-        {
-          "$ref": "#/components/schemas/ReadingProgressResponse"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "bookmarked": {
-      "type": "boolean",
-      "title": "Bookmarked"
-    },
-    "content": {
-      "type": "string",
-      "title": "Content"
-    },
-    "questionCount": {
-      "type": "integer",
-      "title": "Questioncount"
-    },
-    "pointsPossible": {
-      "type": "integer",
-      "title": "Pointspossible"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "slug",
-    "title",
-    "description",
-    "level",
-    "readingMinutes",
-    "coverImageUrl",
-    "coverAlt",
-    "category",
-    "publishedAt",
-    "progress",
-    "bookmarked",
-    "content",
-    "questionCount",
-    "pointsPossible"
-  ],
-  "title": "ReadingArticleDetail"
-}
-```
-
-## ReadingArticleList
-
-```json
-{
-  "properties": {
-    "items": {
-      "items": {
-        "$ref": "#/components/schemas/ReadingArticleSummary"
-      },
-      "type": "array",
-      "title": "Items"
-    },
-    "total": {
-      "type": "integer",
-      "title": "Total"
-    },
-    "limit": {
-      "type": "integer",
-      "title": "Limit"
-    },
-    "offset": {
-      "type": "integer",
-      "title": "Offset"
-    }
-  },
-  "type": "object",
-  "required": [
-    "items",
-    "total",
-    "limit",
-    "offset"
-  ],
-  "title": "ReadingArticleList"
-}
-```
-
-## ReadingArticleSummary
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "slug": {
-      "type": "string",
-      "title": "Slug"
-    },
-    "title": {
-      "type": "string",
-      "title": "Title"
-    },
-    "description": {
-      "type": "string",
-      "title": "Description"
-    },
-    "level": {
-      "type": "string",
-      "enum": [
-        "A0",
-        "A1",
-        "A2",
-        "B1",
-        "B2"
-      ],
-      "title": "Level"
-    },
-    "readingMinutes": {
-      "type": "integer",
-      "title": "Readingminutes"
-    },
-    "coverImageUrl": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Coverimageurl"
-    },
-    "coverAlt": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Coveralt"
-    },
-    "category": {
-      "$ref": "#/components/schemas/ReadingCategoryRef"
-    },
-    "publishedAt": {
-      "anyOf": [
-        {
-          "type": "string",
-          "format": "date-time"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Publishedat"
-    },
-    "progress": {
-      "anyOf": [
-        {
-          "$ref": "#/components/schemas/ReadingProgressResponse"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "bookmarked": {
-      "type": "boolean",
-      "title": "Bookmarked"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "slug",
-    "title",
-    "description",
-    "level",
-    "readingMinutes",
-    "coverImageUrl",
-    "coverAlt",
-    "category",
-    "publishedAt",
-    "progress",
-    "bookmarked"
-  ],
-  "title": "ReadingArticleSummary"
-}
-```
-
-## ReadingAttemptResponse
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "articleSlug": {
-      "type": "string",
-      "title": "Articleslug"
-    },
-    "attemptNumber": {
-      "type": "integer",
-      "title": "Attemptnumber"
-    },
-    "status": {
-      "type": "string",
-      "enum": [
-        "in_progress",
-        "submitted"
-      ],
-      "title": "Status"
-    },
-    "answers": {
-      "additionalProperties": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "propertyNames": {
-        "format": "uuid"
-      },
-      "type": "object",
-      "title": "Answers"
-    },
-    "questions": {
-      "anyOf": [
-        {
-          "items": {
-            "$ref": "#/components/schemas/ReadingQuestionPublic"
-          },
-          "type": "array"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Questions"
-    },
-    "result": {
-      "anyOf": [
-        {
-          "$ref": "#/components/schemas/ReadingAttemptResult"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "alreadySubmitted": {
-      "type": "boolean",
-      "title": "Alreadysubmitted",
-      "default": false
-    },
-    "startedAt": {
-      "type": "string",
-      "format": "date-time",
-      "title": "Startedat"
-    },
-    "submittedAt": {
-      "anyOf": [
-        {
-          "type": "string",
-          "format": "date-time"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Submittedat"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "articleSlug",
-    "attemptNumber",
-    "status",
-    "answers",
-    "startedAt",
-    "submittedAt"
-  ],
-  "title": "ReadingAttemptResponse"
-}
-```
-
-## ReadingAttemptResult
-
-```json
-{
-  "properties": {
-    "scorePercent": {
-      "type": "integer",
-      "title": "Scorepercent"
-    },
-    "pointsEarned": {
-      "type": "integer",
-      "title": "Pointsearned"
-    },
-    "pointsPossible": {
-      "type": "integer",
-      "title": "Pointspossible"
-    },
-    "passed": {
-      "type": "boolean",
-      "title": "Passed"
-    },
-    "passMark": {
-      "type": "integer",
-      "title": "Passmark"
-    },
-    "xpAwarded": {
-      "type": "integer",
-      "title": "Xpawarded"
-    },
-    "questions": {
-      "items": {
-        "$ref": "#/components/schemas/ReadingReviewItem"
-      },
-      "type": "array",
-      "title": "Questions"
-    }
-  },
-  "type": "object",
-  "required": [
-    "scorePercent",
-    "pointsEarned",
-    "pointsPossible",
-    "passed",
-    "passMark",
-    "xpAwarded",
-    "questions"
-  ],
-  "title": "ReadingAttemptResult"
-}
-```
-
-## ReadingAttemptSummary
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "attemptNumber": {
-      "type": "integer",
-      "title": "Attemptnumber"
-    },
-    "status": {
-      "type": "string",
-      "enum": [
-        "in_progress",
-        "submitted"
-      ],
-      "title": "Status"
-    },
-    "scorePercent": {
-      "anyOf": [
-        {
-          "type": "integer"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Scorepercent"
-    },
-    "passed": {
-      "anyOf": [
-        {
-          "type": "boolean"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Passed"
-    },
-    "xpAwarded": {
-      "type": "integer",
-      "title": "Xpawarded"
-    },
-    "startedAt": {
-      "type": "string",
-      "format": "date-time",
-      "title": "Startedat"
-    },
-    "submittedAt": {
-      "anyOf": [
-        {
-          "type": "string",
-          "format": "date-time"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Submittedat"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "attemptNumber",
-    "status",
-    "scorePercent",
-    "passed",
-    "xpAwarded",
-    "startedAt",
-    "submittedAt"
-  ],
-  "title": "ReadingAttemptSummary"
-}
-```
-
-## ReadingBookmarkResponse
-
-```json
-{
-  "properties": {
-    "articleId": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Articleid"
-    },
-    "bookmarked": {
-      "type": "boolean",
-      "title": "Bookmarked"
-    }
-  },
-  "type": "object",
-  "required": [
-    "articleId",
-    "bookmarked"
-  ],
-  "title": "ReadingBookmarkResponse"
-}
-```
-
-## ReadingCategoryRef
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "slug": {
-      "type": "string",
-      "title": "Slug"
-    },
-    "title": {
-      "type": "string",
-      "title": "Title"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "slug",
-    "title"
-  ],
-  "title": "ReadingCategoryRef"
-}
-```
-
-## ReadingCategoryResponse
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "slug": {
-      "type": "string",
-      "title": "Slug"
-    },
-    "title": {
-      "type": "string",
-      "title": "Title"
-    },
-    "description": {
-      "type": "string",
-      "title": "Description"
-    },
-    "articleCount": {
-      "type": "integer",
-      "title": "Articlecount"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "slug",
-    "title",
-    "description",
-    "articleCount"
-  ],
-  "title": "ReadingCategoryResponse"
-}
-```
-
-## ReadingHeartbeatRequest
-
-```json
-{
-  "properties": {
-    "active": {
-      "type": "boolean",
-      "const": true,
-      "title": "Active"
-    }
-  },
-  "type": "object",
-  "required": [
-    "active"
-  ],
-  "title": "ReadingHeartbeatRequest",
-  "description": "Sent only while the learner is actively reading (tab visible, recent interaction)."
-}
-```
-
-## ReadingHeartbeatResponse
-
-```json
-{
-  "properties": {
-    "creditedSeconds": {
-      "type": "integer",
-      "title": "Creditedseconds"
-    },
-    "articleSeconds": {
-      "type": "integer",
-      "title": "Articleseconds"
-    },
-    "todaySeconds": {
-      "type": "integer",
-      "title": "Todayseconds"
-    },
-    "totalSeconds": {
-      "type": "integer",
-      "title": "Totalseconds"
-    },
-    "nextBeatInSeconds": {
-      "type": "integer",
-      "title": "Nextbeatinseconds"
-    },
-    "capped": {
-      "type": "boolean",
-      "title": "Capped"
-    }
-  },
-  "type": "object",
-  "required": [
-    "creditedSeconds",
-    "articleSeconds",
-    "todaySeconds",
-    "totalSeconds",
-    "nextBeatInSeconds",
-    "capped"
-  ],
-  "title": "ReadingHeartbeatResponse"
-}
-```
-
-## ReadingPreferencesResponse
-
-```json
-{
-  "properties": {
-    "categories": {
-      "items": {
-        "$ref": "#/components/schemas/ReadingCategoryRef"
-      },
-      "type": "array",
-      "title": "Categories"
-    }
-  },
-  "type": "object",
-  "required": [
-    "categories"
-  ],
-  "title": "ReadingPreferencesResponse"
-}
-```
-
-## ReadingPreferencesUpdate
-
-```json
-{
-  "properties": {
-    "categoryIds": {
-      "items": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "type": "array",
-      "maxItems": 50,
-      "title": "Categoryids"
-    }
-  },
-  "type": "object",
-  "required": [
-    "categoryIds"
-  ],
-  "title": "ReadingPreferencesUpdate"
-}
-```
-
-## ReadingProgressResponse
-
-```json
-{
-  "properties": {
-    "status": {
-      "type": "string",
-      "enum": [
-        "in_progress",
-        "completed"
-      ],
-      "title": "Status"
-    },
-    "readPercent": {
-      "type": "integer",
-      "title": "Readpercent"
-    },
-    "bestScorePercent": {
-      "anyOf": [
-        {
-          "type": "integer"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Bestscorepercent"
-    },
-    "attemptsCount": {
-      "type": "integer",
-      "title": "Attemptscount"
-    },
-    "xpAwarded": {
-      "type": "integer",
-      "title": "Xpawarded"
-    },
-    "activeSeconds": {
-      "type": "integer",
-      "title": "Activeseconds",
-      "default": 0
-    }
-  },
-  "type": "object",
-  "required": [
-    "status",
-    "readPercent",
-    "bestScorePercent",
-    "attemptsCount",
-    "xpAwarded"
-  ],
-  "title": "ReadingProgressResponse"
-}
-```
-
-## ReadingProgressUpdate
-
-```json
-{
-  "properties": {
-    "percent": {
-      "type": "integer",
-      "maximum": 100.0,
-      "minimum": 0.0,
-      "title": "Percent"
-    }
-  },
-  "type": "object",
-  "required": [
-    "percent"
-  ],
-  "title": "ReadingProgressUpdate"
-}
-```
-
-## ReadingQuestionPublic
-
-```json
-{
-  "properties": {
-    "id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Id"
-    },
-    "prompt": {
-      "type": "string",
-      "title": "Prompt"
-    },
-    "points": {
-      "type": "integer",
-      "title": "Points"
-    },
-    "answers": {
-      "items": {
-        "$ref": "#/components/schemas/ReadingAnswerPublic"
-      },
-      "type": "array",
-      "title": "Answers"
-    }
-  },
-  "type": "object",
-  "required": [
-    "id",
-    "prompt",
-    "points",
-    "answers"
-  ],
-  "title": "ReadingQuestionPublic"
-}
-```
-
-## ReadingReviewItem
-
-```json
-{
-  "properties": {
-    "questionId": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Questionid"
-    },
-    "prompt": {
-      "type": "string",
-      "title": "Prompt"
-    },
-    "answers": {
-      "items": {
-        "$ref": "#/components/schemas/ReadingAnswerPublic"
-      },
-      "type": "array",
-      "title": "Answers"
-    },
-    "selectedAnswerId": {
-      "anyOf": [
-        {
-          "type": "string",
-          "format": "uuid"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Selectedanswerid"
-    },
-    "correctAnswerId": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Correctanswerid"
-    },
-    "isCorrect": {
-      "type": "boolean",
-      "title": "Iscorrect"
-    },
-    "points": {
-      "type": "integer",
-      "title": "Points"
-    },
-    "explanation": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Explanation"
-    }
-  },
-  "type": "object",
-  "required": [
-    "questionId",
-    "prompt",
-    "answers",
-    "selectedAnswerId",
-    "correctAnswerId",
-    "isCorrect",
-    "points",
-    "explanation"
-  ],
-  "title": "ReadingReviewItem"
-}
-```
-
-## ReadingStudyArticleResponse
-
-```json
-{
-  "properties": {
-    "slug": {
-      "type": "string",
-      "title": "Slug"
-    },
-    "title": {
-      "type": "string",
-      "title": "Title"
-    },
-    "seconds": {
-      "type": "integer",
-      "title": "Seconds"
-    }
-  },
-  "type": "object",
-  "required": [
-    "slug",
-    "title",
-    "seconds"
-  ],
-  "title": "ReadingStudyArticleResponse"
-}
-```
-
-## ReadingStudyDayResponse
-
-```json
-{
-  "properties": {
-    "date": {
-      "type": "string",
-      "format": "date",
-      "title": "Date"
-    },
-    "seconds": {
-      "type": "integer",
-      "title": "Seconds"
-    }
-  },
-  "type": "object",
-  "required": [
-    "date",
-    "seconds"
-  ],
-  "title": "ReadingStudyDayResponse"
-}
-```
-
-## ReadingStudyResponse
-
-```json
-{
-  "properties": {
-    "totalSeconds": {
-      "type": "integer",
-      "title": "Totalseconds",
-      "default": 0
-    },
-    "totalMinutes": {
-      "type": "integer",
-      "title": "Totalminutes",
-      "default": 0
-    },
-    "todaySeconds": {
-      "type": "integer",
-      "title": "Todayseconds",
-      "default": 0
-    }
-  },
-  "type": "object",
-  "title": "ReadingStudyResponse",
-  "description": "Measured active reading time (heartbeat), in seconds.\n\nSeparate from `studyMinutes` (an estimate added when a lesson is completed) and from XP.\n`totalMinutes` is whole minutes, rounded down; `todaySeconds` is the learner's local day."
-}
-```
-
-## ReadingStudyTimeResponse
-
-```json
-{
-  "properties": {
-    "totalSeconds": {
-      "type": "integer",
-      "title": "Totalseconds"
-    },
-    "todaySeconds": {
-      "type": "integer",
-      "title": "Todayseconds"
-    },
-    "days": {
-      "items": {
-        "$ref": "#/components/schemas/ReadingStudyDayResponse"
-      },
-      "type": "array",
-      "title": "Days"
-    },
-    "byArticle": {
-      "items": {
-        "$ref": "#/components/schemas/ReadingStudyArticleResponse"
-      },
-      "type": "array",
-      "title": "Byarticle"
-    }
-  },
-  "type": "object",
-  "required": [
-    "totalSeconds",
-    "todaySeconds",
-    "days",
-    "byArticle"
-  ],
-  "title": "ReadingStudyTimeResponse"
-}
-```
-
-## ReadingSubmitRequest
-
-```json
-{
-  "properties": {
-    "answers": {
-      "anyOf": [
-        {
-          "additionalProperties": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "propertyNames": {
-            "format": "uuid"
-          },
-          "type": "object",
-          "maxProperties": 100
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "title": "Answers"
-    }
-  },
-  "type": "object",
-  "title": "ReadingSubmitRequest"
 }
 ```
 
@@ -3757,6 +2761,18 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     "remembered": {
       "type": "boolean",
       "title": "Remembered"
+    },
+    "attemptId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Attemptid"
     }
   },
   "type": "object",
@@ -3838,7 +2854,7 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
 }
 ```
 
-## SubmissionRequest
+## SelfCheckPreviewRequest
 
 ```json
 {
@@ -3851,6 +2867,56 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     "answer": {
       "type": "string",
       "maxLength": 2000,
+      "title": "Answer"
+    }
+  },
+  "type": "object",
+  "required": [
+    "exerciseId",
+    "answer"
+  ],
+  "title": "SelfCheckPreviewRequest"
+}
+```
+
+## SelfCheckPreviewResponse
+
+```json
+{
+  "properties": {
+    "modelAnswer": {
+      "type": "string",
+      "title": "Modelanswer"
+    }
+  },
+  "type": "object",
+  "required": [
+    "modelAnswer"
+  ],
+  "title": "SelfCheckPreviewResponse"
+}
+```
+
+## SubmissionRequest
+
+```json
+{
+  "properties": {
+    "exerciseId": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Exerciseid"
+    },
+    "answer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2000
+        },
+        {
+          "type": "null"
+        }
+      ],
       "title": "Answer"
     },
     "selfAssessment": {
@@ -3867,6 +2933,18 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
         }
       ],
       "title": "Selfassessment"
+    },
+    "expectedAttempts": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0.0
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Expectedattempts"
     }
   },
   "type": "object",
@@ -4002,7 +3080,7 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     "lesson"
   ],
   "title": "SubmissionResultResponse",
-  "description": "The result of one graded submission.\n\nThe correct answer / model answer / explanation are revealed here (and only\nhere) so the learner can review the attempt."
+  "description": "The result of one graded submission.\n\nThe correct answer / model answer / explanation are available here so the\nlearner can review the attempt."
 }
 ```
 

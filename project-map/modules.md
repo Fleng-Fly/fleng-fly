@@ -1,5 +1,12 @@
 # Project Map — Modules
 
+Test completion: `frontend/js/test-completion.js` and
+`frontend/css/test-completion.css` render confirmed lesson, Mixed Practice
+and Placement results. The lesson, vocabulary and placement page modules adapt
+their existing progress and review data and own the actions.
+The course page links completed lessons to the same result in the lesson player.
+See [Test completion](../docs/frontend.md#test-completion).
+
 Demo preparation: `backend/app/db/demo.py` runs only when explicitly selected in
 development/demo with local SQLite. It reuses auth registration and graded lesson
 submission services, stores credentials in ignored `backend/data/`, and is invoked
@@ -27,7 +34,6 @@ other modules import that service, not its internals.
 | `content`         | 🔴     | grammar/reading/listening materials                                                                       | catalog                       |
 | `exercises`       | 🟢     | exercises, submissions, grading; lesson start/submit/progress                                             | db, progress                  |
 | `vocabulary`      | 🟢     | personal words, due queue, review history, learned-word count                                             | db, auth, gamification        |
-| `reading`         | 🟢     | backend, API and frontend done (Phases 1–3): articles/quiz, read progress, attempts, grading, XP-once, bookmarks, preferences, `/reading/*` routes, draft seed; no authoring API; measured study time via heartbeat (`reading/study.py`, tables `reading_study_*`); frontend `reading.html` / `reading-article.html` | db, gamification (XP/streak/lock), core errors/limits |
 | `gamification`    | 🟢     | daily activity, derived streaks, deterministic achievements                                               | db, config                    |
 | `challenges`      | 🔴     | challenge definitions, participation                                                                      | progress, gamification        |
 | `recommendations` | 🟢     | deterministic analytics in ai/context.py                                                                  | db, progress, vocabulary      |
@@ -89,7 +95,7 @@ through `frontend/js/api.js`; protected pages use `requireSession()`.
 | Lesson                                                   | `/lesson.html?slug=` | 🟢     | protected; Theory/Practice/Test/Vocabulary, grading, progress and saved words                                     |
 | Settings                                                 | `/settings.html`     | 🟢     | protected; profile/email editing, language preference, password change, logout                                    |
 | Lesson player (quiz)                                     | —                    | 🟢     | exercises, submission and grading via the exercises API                                                           |
-| Words | `/vocabulary.html`, `/course-words.html` | 🟢 | personal words/practice and published course vocabulary |
+| Words | `/vocabulary.html`, `/course-words.html` | 🟢 | personal words, Mixed Practice with single-pass traversal and reload recovery, and published course vocabulary |
 | Progress | `/progress.html` | 🟢 | real progress analytics and streaks |
 | Challenges / AI Tutor | — | 🔴 |                                                                                                                   |
 
@@ -129,12 +135,17 @@ the hint toggle, explanations and the Explanation block.
 placement next-step card from the Placement API.
 `frontend/js/workspace.js` owns the shared Dashboard/Lessons sidebar, mobile
 drawer, catalog search and profile menu. `frontend/js/lesson.js` owns only the
-lesson tabs, questions, submission UI and preview. Practice and Test share
-the same automatic advance and retry order. `frontend/js/letter-tiles.js` renders
+lesson tabs, questions, submission UI and preview. All Practice formats share
+the same advance and retry order. `frontend/js/letter-tiles.js` renders
 the letter bank and slots for configured text exercises. The lesson page calls the existing
 `catalog`, `exercises` and `vocabulary` APIs through `frontend/js/api.js`.
-`exercises` now returns the caller's latest answer in lesson progress, and
-`vocabulary` can filter owned words by `lessonId`. Migration `20261114_1200` adds
+`exercises` returns the caller's latest answer, first outcome and unvisited IDs in lesson
+progress. The lesson player keeps the active exercise in session storage scoped
+to user and lesson, and restores it only when it matches the server attempt counts.
+Self-check preview displays the model before the learner chooses an assessment.
+The optional submission attempt count protects current clients against concurrent
+or retried writes. The `vocabulary` module can filter owned words by `lessonId`.
+Migration `20261114_1200` adds
 optional letter-tile configuration to exercises.
 
 `frontend/js/auto-check.js` schedules text answer checks for `lesson.js` and
@@ -385,8 +396,12 @@ lives in the existing API client; no token is stored in shared browser storage.
 - `workspace.js`: native Words disclosure, My Words/Course Words child links,
   current section state; mobile focus trap ignores collapsed links.
 - `course-words.html` / `js/course-words.js`: existing `/vocabulary/course-words`
-  pagination, catalog course filtering, local search and existing personal-word
-  save/practice flow. No API/schema/model change.
+  pagination, catalog course filtering and local search by word, translation,
+  example, lesson, course title or level. Exact English and Ukrainian matches
+  rank ahead of partial matches across all API pages. Results respect selected
+  filters, and clearing the query restores the filtered catalog order.
+  Uses the existing personal-word
+  save/practice flow. The Tests link opens My Words in Mixed Practice mode. No API/schema/model change.
 - `js/markdown.js`: fixed DOM tag allowlist, bounded inline parsing, safe URL
   policy; used only for AI messages. User text remains literal.
 - `ai-assistant.js` / `css/ai-assistant.css`: compact panel, hidden refresh menu,

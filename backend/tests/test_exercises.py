@@ -65,6 +65,38 @@ async def _submit(
     )
 
 
+async def test_self_check_preview_requires_own_valid_lesson_and_does_not_grade(
+    client: AsyncClient, seeded: AsyncSession
+) -> None:
+    slug = "greetings-and-introductions"
+    token = await _register(client)
+    exercises = (await _lesson(client, slug))["exercises"]
+    model_id = exercises[2]["id"]
+    path = f"{LESSONS}/{slug}/self-check/preview"
+    payload = {"exerciseId": model_id, "answer": "Good morning!"}
+    headers = _auth(token)
+    progress_path = f"{LESSONS}/{slug}/progress"
+    before = (await client.get(progress_path, headers=headers)).json()
+
+    assert (await client.post(path, json=payload)).status_code == 401
+    empty = await client.post(path, json={**payload, "answer": " "}, headers=headers)
+    assert empty.status_code == 422
+    invalid_type = await client.post(
+        path, json={**payload, "exerciseId": exercises[0]["id"]}, headers=headers
+    )
+    assert invalid_type.status_code == 422
+    other_lesson = await client.post(
+        f"{LESSONS}/the-verb-to-be/self-check/preview", json=payload, headers=headers
+    )
+    assert other_lesson.status_code == 404
+
+    for _ in range(2):
+        response = await client.post(path, json=payload, headers=headers)
+        assert response.status_code == 200
+        assert response.json() == {"modelAnswer": "Good morning!"}
+    assert (await client.get(progress_path, headers=headers)).json() == before
+
+
 async def test_lesson_progress_restores_own_latest_answer(
     client: AsyncClient, seeded: AsyncSession
 ) -> None:
@@ -107,6 +139,47 @@ async def _complete_greetings(client: AsyncClient, token: str) -> None:
             self_assessment="correct",
         )
     ).status_code == 200
+
+
+async def test_test_pass_tracks_skips_and_keeps_first_result_after_retry(
+    client: AsyncClient, seeded: AsyncSession
+) -> None:
+    slug = "greetings-and-introductions"
+    auth = _auth(await _register(client))
+    exercises = (await _lesson(client, slug))["exercises"]
+    url = f"{LESSONS}/{slug}/submit"
+
+    async def save(index: int, answer: str | None, attempts: int = 0):
+        return await client.post(
+            url,
+            json={
+                "exerciseId": exercises[index]["id"],
+                "answer": answer,
+                "expectedAttempts": attempts,
+            },
+            headers=auth,
+        )
+
+    assert (await save(0, " ")).status_code == 422
+    wrong = (await save(0, "b")).json()
+    assert wrong["isCorrect"] is False and wrong["xpAwarded"] == 0
+    assert (await save(0, "a", 1)).status_code == 409
+    assert (await save(1, "Nice to meet you too")).json()["xpAwarded"] == 1
+    last = (await save(2, None)).json()
+    assert last["isCorrect"] is None and last["xpAwarded"] == 0
+    initial = last["lesson"]
+    assert initial["testFinishedAt"] and not initial["completed"]
+    assert initial["pendingExerciseIds"] == []
+    assert [row["firstOutcome"] for row in initial["exercises"]] == [
+        "incorrect",
+        "correct",
+        "skipped",
+    ]
+    corrected = (await save(0, "a", 1)).json()
+    assert corrected["xpAwarded"] == 1
+    assert corrected["lesson"]["exercises"][0]["firstAnswer"] == "b"
+    assert (await save(0, "a", 1)).status_code == 409
+    assert (await client.get(f"{LESSONS}/{slug}/progress", headers=auth)).json()["xpEarned"] == 2
 
 
 # ── Serialization safety ────────────────────────────────────────────────────

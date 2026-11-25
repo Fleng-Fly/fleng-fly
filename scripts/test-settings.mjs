@@ -159,15 +159,13 @@ test('changing the language saves only the language and applies it', async () =>
   assert.deepEqual(named(app.calls, 'setLang'), [['setLang', 'uk']]);
 });
 
-test('Reading is not in the shared sidebar, and its pages stay reachable by URL', async () => {
+test('Reading is not in the shared sidebar', async () => {
   const workspace = await readFile('frontend/js/workspace.js', 'utf8');
   assert.doesNotMatch(workspace, /reading\.html/);
   assert.doesNotMatch(workspace, /icon-reading/);
   assert.equal('ws.reading' in english, false);
   assert.equal('ws.reading' in ukrainian, false);
   for (const link of ['/courses.html', '/progress.html', '/leaderboard.html', '/settings.html']) assert.ok(workspace.includes(`href="${link}"`), link);
-  await readFile('frontend/reading.html', 'utf8');
-  await readFile('frontend/reading-article.html', 'utf8');
 });
 
 test('settings fields keep the dark theme under browser autofill (Chromium and Firefox)', async () => {

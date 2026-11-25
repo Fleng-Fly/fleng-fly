@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/css/placement-test.css" />
   <meta name="theme-color" content="#0b0917" />
   <script defer src="/js/pwa.js"></script>
+  <link rel="stylesheet" href="/css/test-completion.css" />
 </head>
 <body class="dashboard-page placement-page" data-reload-on-language>
   <main class="dashboard-main">
@@ -39,14 +40,11 @@
       <form id="placement-form">
         <div id="placement-question"></div>
         <div class="placement-actions">
-          <button id="placement-previous" class="btn btn-secondary" type="button" data-i18n="pt.previous">Previous</button>
-          <button id="placement-next" class="btn btn-secondary" type="button" data-i18n="pt.next">Next</button>
-          <button id="placement-unanswered" class="btn btn-ghost" type="button" data-i18n="pt.nextUnanswered">Next unanswered</button>
-          <button id="placement-finish" class="btn btn-primary" type="submit" data-i18n="pt.finish">Finish test</button>
+          <button id="placement-skip" class="btn btn-secondary" type="button" data-i18n="completion.skip">Skip</button>
         </div>
       </form>
     </section>
-    <section id="placement-result" class="pt-panel" aria-label="Placement result" data-i18n-attr="aria-label:pt.result" hidden></section>
+    <section id="placement-result" aria-label="Placement result" data-i18n-attr="aria-label:pt.result" hidden></section>
     <ol id="placement-levels" class="pt-levels" aria-label="CEFR levels" data-i18n-attr="aria-label:pt.levelsLabel">
       <li data-level="A1"><b>A1</b><span class="pt-level-name" data-i18n="pt.a1">Beginner</span><span class="pt-level-hint" data-i18n="pt.a1h">Everyday basics</span></li>
       <li data-level="A2"><b>A2</b><span class="pt-level-name" data-i18n="pt.a2">Elementary</span><span class="pt-level-hint" data-i18n="pt.a2h">Practical phrases</span></li>

@@ -1,9 +1,10 @@
+import { elapsedSeconds, TestCompletionScreen } from './test-completion.js';
 import { el } from './layout.js';
 import { getLang, t } from './i18n.js';
 import { requireSession } from './session.js';
 import { mountWorkspace, setWorkspaceUser } from './workspace.js';
 import { describeApiError } from './errors.js';
-import { completePlacement, getPlacement, listPlacements, savePlacementAnswer, startPlacement } from './placement-api.js';
+import { completePlacement, getPlacement, listPlacements, retryPlacementMistakes, savePlacementAnswer, startPlacement } from './placement-api.js';
 
 const $ = (id) => document.getElementById(id);
 let attempt = null, index = 0, busy = false, ready = false, historyBusy = false, historyOffset = 0;
@@ -28,15 +29,12 @@ function showError(error, retry) {
 }
 function controls() {
   $('placement-start').disabled = busy || !ready;
-  $('placement-previous').disabled = busy || index === 0;
-  $('placement-next').disabled = busy || !attempt || index >= attempt.questions.length - 1;
-  $('placement-unanswered').disabled = busy || !attempt || attempt.answered === attempt.total;
-  $('placement-finish').disabled = busy || !attempt || attempt.answered !== attempt.total;
+  $('placement-skip').disabled = busy || !attempt || index === -1;
   for (const node of $('placement-question').querySelectorAll('input')) node.disabled = busy;
 }
 function adopt(value) {
   attempt = value;
-  index = Math.min(index, attempt.questions.length - 1);
+  index = attempt.questions.findIndex((question) => !Object.hasOwn(attempt.answers, question.id));
   const url = new URL(location.href); url.searchParams.set('attempt', attempt.id);
   history.replaceState(null, '', url);
   $('placement-error').hidden = true;
@@ -47,7 +45,8 @@ function adopt(value) {
   $('placement-levels').hidden = answering;
   $('placement-result').hidden = attempt.status !== 'completed';
   if (attempt.status === 'completed') renderResult();
-  else renderQuestion();
+  else if (index !== -1) renderQuestion(true);
+  else $('placement-question').replaceChildren();
 }
 function renderQuestion(focus = false) {
   const question = attempt.questions[index];
@@ -62,55 +61,92 @@ function renderQuestion(focus = false) {
     const label = el('label', 'placement-option');
     const radio = el('input'); radio.type = 'radio'; radio.name = 'placement-answer';
     radio.value = option.id; radio.checked = attempt.answers[question.id] === option.id;
-    radio.addEventListener('change', async () => {
-      if (busy) return;
-      busy = true; controls(); status(t('pt.saving'));
-      try {
-        const saved = await savePlacementAnswer(attempt.id, question.id, option.id);
-        adopt(saved); status(t('pt.saved'));
-      } catch (error) {
-        renderQuestion();
-        showError(error, () => openAttempt(attempt.id));
-        status(t('pt.saveFailed'));
-      } finally { busy = false; controls(); $('placement-question').querySelector('input:checked')?.focus(); }
-    });
+    radio.addEventListener('change', () => saveOutcome(question, option.id));
     label.append(radio, el('span', undefined, option.text)); field.append(label);
   }
   $('placement-question').replaceChildren(field);
   controls(); if (focus) heading.focus();
 }
 function renderResult() {
-  const target = $('placement-result'), result = attempt.result;
-  target.replaceChildren(el('h2', undefined, result.label), el('p', undefined, t('pt.score', { correct: result.correct, total: result.total, range: result.assessmentRange })));
+  const { result } = attempt;
+  const extra = el('div', 'completion-extra');
+  extra.append(el('p', undefined, t('pt.score', { correct: result.correct, total: result.total, range: result.assessmentRange })));
   const limitations = el('ul');
   for (const text of result.limitations) limitations.append(el('li', undefined, text));
-  target.append(limitations, el('p', 'muted', t('pt.disclaimer')), el('p', 'muted', t('pt.note')));
+  extra.append(limitations, el('p', 'muted', t('pt.disclaimer')), el('p', 'muted', t('pt.note')));
   const bands = el('ul', 'placement-band-list');
   for (const band of result.bands) bands.append(el('li', undefined, `${band.level}: ${band.correct}/${band.total}${['C1', 'C2'].includes(band.level) ? t('pt.exploratory') : ''}`));
-  target.append(bands, el('h3', undefined, t('pt.suggested')), el('p', 'muted', attempt.recommendationNote));
+  extra.append(bands, el('h3', undefined, t('pt.suggested')), el('p', 'muted', attempt.recommendationNote));
   const courses = el('ul');
   for (const course of attempt.recommendedCourses) {
     const link = el('a', 'btn btn-primary', t('pt.startCourse', { title: course.title, level: course.level }));
     link.href = `/course.html?slug=${encodeURIComponent(course.slug)}`;
     const item = el('li'); item.append(link); courses.append(item);
   }
-  const dashboard = el('a', 'btn btn-secondary', t('pt.toDashboard'));
-  dashboard.href = '/dashboard.html';
-  target.append(courses, dashboard, el('h3', undefined, t('pt.review')));
-  for (const review of result.review) {
-    const question = attempt.questions.find((item) => item.id === review.questionId);
-    const details = el('details', 'placement-review');
-    details.append(el('summary', undefined, `${review.isCorrect ? t('pt.correct') : t('pt.toReview')} · ${question.prompt}`));
-    const selected = question.options.find((option) => option.id === review.selectedOptionId);
-    const correct = question.options.find((option) => option.id === review.correctOptionId);
-    details.append(el('p', undefined, t('pt.yourAnswer', { text: selected.text })), el('p', undefined, t('pt.correctAnswer', { text: correct.text })), el('p', 'muted', review.explanation));
-    target.append(details);
+  extra.append(courses);
+  const questions = new Map(attempt.questions.map((question) => [question.id, question]));
+  // Older attempts allowed editing an answer before completion.
+  const legacy = attempt.scoringVersion === 'conservative-1';
+  let firstChoices = {};
+  if (legacy) {
+    try { firstChoices = JSON.parse(sessionStorage.getItem(`fleng.placement.first-answers:${attempt.id}`)) ?? {}; }
+    catch { /* The final score and saved review are still available. */ }
   }
+  const firstTry = !legacy ? result.correct
+    : result.review.every(({ questionId }) => firstChoices[questionId] != null)
+      ? result.review.filter(({ questionId, correctOptionId }) => firstChoices[questionId] === correctOptionId).length
+      : undefined;
+  const previousItems = [];
+  const items = result.review.map((review) => {
+    const question = questions.get(review.questionId);
+    const skipped = review.selectedOptionId == null;
+    const expected = question.options.find((option) => option.id === review.correctOptionId)?.text;
+    const first = firstChoices[question.id];
+    if (first && first !== review.correctOptionId && first !== review.selectedOptionId) {
+      previousItems.push({
+        title: question.prompt, mistake: true,
+        answer: question.options.find((option) => option.id === first)?.text, expected,
+      });
+    }
+    return {
+      title: question.prompt, skipped, mistake: !review.isCorrect && !skipped,
+      answer: question.options.find((option) => option.id === review.selectedOptionId)?.text,
+      expected,
+      note: review.explanation,
+    };
+  });
+  TestCompletionScreen($('placement-result'), {
+    headingId: 'placement-completion-title',
+    title: t(attempt.practice ? 'vocab.complete' : 'completion.placement'),
+    subtitle: attempt.practice ? t('completion.placementPractice') : result.label,
+    level: result.estimatedLevel,
+    correct: result.correct,
+    total: result.total,
+    firstTry,
+    skipped: items.filter((item) => item.skipped).length,
+    mistakes: items.filter((item) => item.mistake).length,
+    seconds: elapsedSeconds(attempt.startedAt, attempt.completedAt),
+    items,
+    previousItems,
+    tryAgain: () => startNewAttempt(),
+    retryMistakes: items.some((item) => item.mistake)
+      ? () => startNewAttempt(() => retryPlacementMistakes(attempt.id))
+      : undefined,
+    backToCourses: true,
+    continueLearning: attempt.recommendedCourses[0]
+      ? `/course.html?slug=${encodeURIComponent(attempt.recommendedCourses[0].slug)}` : undefined,
+    extra: attempt.practice ? undefined : extra,
+  }).focus();
 }
+
 async function openAttempt(id) {
   if (busy) return;
   busy = true; controls(); status(t('pt.loadingAttempt'));
-  try { index = 0; adopt(await getPlacement(id)); status(t('pt.loaded')); }
+  try {
+    adopt(await getPlacement(id));
+    if (attempt.status === 'in_progress' && index === -1) await finishAttempt();
+    else status(t('pt.loaded'));
+  }
   catch (error) { showError(error, () => openAttempt(id)); status(''); }
   finally { busy = false; controls(); }
 }
@@ -144,27 +180,38 @@ async function loadHistory(reset = true) {
   } catch (error) { $('placement-history-status').textContent = describeApiError(error); }
   finally { historyBusy = false; $('placement-history-refresh').disabled = false; $('placement-history-more').disabled = false; }
 }
-$('placement-start').addEventListener('click', async () => {
+async function startNewAttempt(start = startPlacement) {
   if (busy || !ready) return;
   busy = true; controls(); status(t('pt.starting'));
-  try { index = 0; adopt(await startPlacement()); status(t('pt.chooseOne')); await loadHistory(); }
-  catch (error) { showError(error, () => loadHistory()); status(t('pt.startLost')); }
+  try { adopt(await start()); status(t('pt.chooseOne')); await loadHistory(); }
+  catch (error) { showError(error, () => startNewAttempt(start)); status(t('pt.startLost')); }
   finally { busy = false; controls(); }
-});
-$('placement-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (busy || !attempt || attempt.answered !== attempt.total) return;
-  busy = true; controls(); status(t('pt.checkingAnswers'));
-  try { adopt(await completePlacement(attempt.id)); status(t('pt.resultSaved')); await loadHistory(); }
-  catch (error) { showError(error, () => openAttempt(attempt.id)); status(t('pt.finishFailed')); }
-  finally { busy = false; controls(); }
-});
-$('placement-previous').addEventListener('click', () => { if (!busy && index > 0) { index--; renderQuestion(true); } });
-$('placement-next').addEventListener('click', () => { if (!busy && index < attempt.questions.length - 1) { index++; renderQuestion(true); } });
-$('placement-unanswered').addEventListener('click', () => {
-  if (busy || !attempt) return;
-  const next = attempt.questions.findIndex((q) => !attempt.answers[q.id]);
-  if (next >= 0) { index = next; renderQuestion(true); }
+}
+$('placement-start').addEventListener('click', () => startNewAttempt());
+async function finishAttempt() {
+  status(t('pt.checkingAnswers'));
+  adopt(await completePlacement(attempt.id));
+  status(t('pt.resultSaved'));
+  await loadHistory();
+}
+
+async function saveOutcome(question, optionId) {
+  if (busy || attempt?.questions[index]?.id !== question.id) return;
+  busy = true; controls(); status(t('pt.saving'));
+  try {
+    adopt(await savePlacementAnswer(attempt.id, question.id, optionId));
+    if (index === -1) await finishAttempt();
+    else status(t('pt.saved'));
+  } catch (error) {
+    if (index !== -1) renderQuestion();
+    showError(error, () => openAttempt(attempt.id));
+    status(t(index === -1 ? 'pt.finishFailed' : 'pt.saveFailed'));
+  } finally { busy = false; controls(); }
+}
+
+$('placement-form').addEventListener('submit', (event) => event.preventDefault());
+$('placement-skip').addEventListener('click', () => {
+  if (attempt?.questions[index]) void saveOutcome(attempt.questions[index], null);
 });
 $('placement-history-refresh').addEventListener('click', () => loadHistory());
 $('placement-history-more').addEventListener('click', () => loadHistory(false));

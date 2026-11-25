@@ -65,12 +65,16 @@ its published lessons. Drafts and unpublished lessons are invisible (`404`).
 | GET | `/lessons/{slug}` | public | ✅ |
 | POST | `/lessons/{slug}/start` | bearer | ✅ |
 | POST | `/lessons/{slug}/submit` | bearer | ✅ |
+| POST | `/lessons/{slug}/self-check/preview` | bearer | ✅ |
 | GET | `/lessons/{slug}/progress` | bearer | ✅ |
 
 `GET /lessons/{slug}` returns theory + course context + public exercises (never
 answer keys). Lesson slugs are globally unique. `/start` is idempotent;
 `/submit` takes `{ exerciseId, answer, selfAssessment? }` and returns the grading
-result + lesson progress. Optional `letterTiles` on a public `text` exercise
+result + lesson progress with ordered, unvisited `pendingExerciseIds` and
+`testFinishedAt` independent of course mastery. The self-check
+preview reveals a model after answer confirmation without recording an attempt.
+Optional `letterTiles` on a public `text` exercise
 provides a pattern and letter bank. `/submit` accepts the assembled word.
 `GET /lessons/{slug}/progress` includes each exercise's latest answer for the
 authenticated caller; no answer keys are exposed by this read endpoint.
@@ -163,6 +167,7 @@ All prefixed `/api/v1`; see docs/api.md for request/response contracts:
 - `GET|POST /vocabulary`, `PATCH|DELETE /vocabulary/{id}` (Bearer, own rows).
 - `GET /vocabulary?lessonId=<uuid>` filters the caller's words to one lesson.
 - `POST /vocabulary/{id}/review`, `GET /vocabulary/{id}/reviews` (Bearer).
+  Mixed Practice sends an optional `attemptId` to protect the review write on retry.
 - `GET /vocabulary/stats` (Bearer) returns the caller's learned-word count.
 - `GET /streaks/me`, `GET /achievements/me` (Bearer; no client award route).
 - `POST /auth/password-reset/request|confirm` (public, rate-limited).
@@ -255,24 +260,3 @@ No keys before completion, no XP/profile update. Details: docs/03-backend/placem
 | GET | `/vocabulary/groups` | bearer | ✅ |
 | POST | `/ai/chat`, `/ai/chat/stream` (`currentAnswer`) | bearer | ✅ |
 | GET | `/lessons/{slug}` exercises carry `instruction` | public | ✅ |
-
-## Reading — 2026-11-21
-
-| Route | Auth | Status |
-| ----- | ---- | ------ |
-| GET `/reading/categories`, `/reading/articles`, `/reading/articles/{slug}`, `/reading/bookmarks`, `/reading/preferences` | bearer | ✅ |
-| PUT `/reading/articles/{slug}/progress` (60/min), `/reading/articles/{slug}/bookmark`, `/reading/preferences` | bearer | ✅ |
-| DELETE `/reading/articles/{slug}/bookmark` | bearer | ✅ |
-| POST/GET `/reading/articles/{slug}/attempts`, GET `/reading/attempts/{id}`, PATCH `.../answers`, POST `.../submit` | bearer | ✅ |
-
-Details: `docs/api.md` (Reading). Code: `backend/app/modules/reading/` (`router`, `schemas`, `library`,
-`content`, `learning`, `personal`); seed: `backend/app/db/reading_seed.py`.
-
-### Reading study time — 2026-11-22
-
-| Route | Auth | Status |
-| ----- | ---- | ------ |
-| POST `/reading/articles/{slug}/heartbeat` (20/min) | bearer | ✅ |
-| GET `/reading/study-time?days=` | bearer | ✅ |
-| GET `/progress/me` gains additive `readingStudy`; reading progress gains `activeSeconds` | bearer | ✅ |
-
