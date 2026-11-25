@@ -13,6 +13,14 @@ function feedback(id, message, error = false) {
   node.classList.toggle('is-error', error);
 }
 
+/** Disables a button while its request runs and marks it busy so the loading state is visible. */
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  if (busy) button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
+  button.textContent = label;
+}
+
 function clearPasswordForm() {
   $('password-form').reset();
   for (const button of document.querySelectorAll('[data-password-target]')) {
@@ -61,11 +69,16 @@ function bindPage() {
       return;
     }
     const button = $('save-profile');
-    button.disabled = true;
-    button.textContent = t('settings.saving');
+    if (button.disabled) return;
+    const changingEmail = email.toLowerCase() !== user.email.toLowerCase();
+    if (changingEmail && !$('email-current-password').value) {
+      feedback('profile-feedback', t('settings.needPwForEmail'), true);
+      $('email-current-password').focus();
+      return;
+    }
+    setBusy(button, true, t('settings.saving'));
     feedback('profile-feedback', '');
     try {
-      const changingEmail = email.toLowerCase() !== user.email;
       if (changingEmail) {
         const currentPassword = $('email-current-password').value;
         await requestEmailChange({ email, currentPassword });
@@ -76,17 +89,17 @@ function bindPage() {
     } catch (error) {
       feedback('profile-feedback', describeApiError(error), true);
     } finally {
-      button.disabled = false;
-      button.textContent = t('settings.save');
+      setBusy(button, false, t('settings.save'));
     }
   });
   $('language-select').addEventListener('change', async () => {
     const select = $('language-select');
+    const chosen = select.value; // renderUser() resets the select to the still-current language
     select.disabled = true;
     feedback('language-feedback', t('settings.saving'));
     try {
-      renderUser(await updateCurrentUser({ preferredLanguage: select.value }), false);
-      await setLang(languageFromAccount(select.value) || 'en');
+      renderUser(await updateCurrentUser({ preferredLanguage: chosen }), false);
+      await setLang(languageFromAccount(chosen) || 'en');
       feedback('language-feedback', t('settings.langSaved'));
       window.location.reload();
     } catch (error) {
@@ -136,8 +149,8 @@ function bindPage() {
       return;
     }
     const button = $('save-password');
-    button.disabled = true;
-    button.textContent = t('settings.updating');
+    if (button.disabled) return;
+    setBusy(button, true, t('settings.updating'));
     feedback('password-feedback', '');
     try {
       await changePassword({ currentPassword, newPassword });
@@ -148,14 +161,13 @@ function bindPage() {
     } catch (error) {
       feedback('password-feedback', describeApiError(error), true);
     } finally {
-      button.disabled = false;
-      button.textContent = t('reset.submit');
+      setBusy(button, false, t('reset.submit'));
     }
   });
   $('settings-logout').addEventListener('click', async () => {
     const button = $('settings-logout');
-    button.disabled = true;
-    button.textContent = t('settings.loggingOut');
+    if (button.disabled) return;
+    setBusy(button, true, t('settings.loggingOut'));
     feedback('logout-feedback', '');
     try {
       await logout();
@@ -163,8 +175,7 @@ function bindPage() {
       window.location.assign('/login.html');
     } catch (error) {
       feedback('logout-feedback', describeApiError(error), true);
-      button.disabled = false;
-      button.textContent = t('auth.logout');
+      setBusy(button, false, t('auth.logout'));
     }
   });
 }
@@ -193,14 +204,15 @@ async function setupGoogle() {
   }
   $('google-link-form').addEventListener('submit', async (event) => {
     event.preventDefault();
+    const button = $('google-link-button');
+    if (button.disabled) return;
     const password = $('google-link-password').value;
     if (!password) {
+      feedback('google-feedback', t('settings.googleNeedPassword'), true);
       $('google-link-password').focus();
       return;
     }
-    const button = $('google-link-button');
-    button.disabled = true;
-    button.textContent = t('settings.googleLinkWorking');
+    setBusy(button, true, t('settings.googleLinkWorking'));
     feedback('google-feedback', '');
     try {
       const { url } = await startGoogleLink(password);
@@ -208,8 +220,7 @@ async function setupGoogle() {
       window.location.assign(url);
     } catch (error) {
       feedback('google-feedback', describeApiError(error), true);
-      button.disabled = false;
-      button.textContent = t('settings.googleLinkButton');
+      setBusy(button, false, t('settings.googleLinkButton'));
     }
   });
 }

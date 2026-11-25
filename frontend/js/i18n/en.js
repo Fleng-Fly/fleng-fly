@@ -463,6 +463,8 @@ export default {
   "settings.saved": "Account information saved.",
   "settings.emailPending": "Check your new email within 30 minutes. Your current email remains active.",
   "settings.needNameEmail": "Enter a name and a valid email address.",
+  "settings.needPwForEmail": "Enter your current password to change your email.",
+  "settings.googleNeedPassword": "Enter your account password to connect Google.",
   "settings.pwHint": "Your password is never shown or sent back to this page.",
   "settings.changePw": "Change Password",
   "settings.currentPw": "Current password",

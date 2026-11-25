@@ -463,6 +463,8 @@ export default {
   "settings.saved": "Дані збережено.",
   "settings.emailPending": "Підтвердіть нову пошту протягом 30 хвилин. Поки що чинна поточна адреса.",
   "settings.needNameEmail": "Введіть ім’я та коректну адресу пошти.",
+  "settings.needPwForEmail": "Введіть поточний пароль, щоб змінити пошту.",
+  "settings.googleNeedPassword": "Введіть пароль акаунта, щоб підключити Google.",
   "settings.pwHint": "Пароль ніколи не показується і не надсилається назад на цю сторінку.",
   "settings.changePw": "Змінити пароль",
   "settings.currentPw": "Поточний пароль",

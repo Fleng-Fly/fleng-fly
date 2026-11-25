@@ -317,6 +317,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .settings-page button[aria-busy='true']::before {
+    animation: none;
+  }
   .settings-page * {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

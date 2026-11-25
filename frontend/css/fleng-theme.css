@@ -91,17 +91,31 @@ a, button { transition: background .18s, border-color .18s, box-shadow .18s, tra
 .settings-banner { min-height: 145px; padding: 25px 29px; border-radius: 13px; background: radial-gradient(ellipse at 100% 100%,rgba(191,64,250,.4),transparent 50%),linear-gradient(110deg,#241139,#36164f 70%,#602789); }
 .settings-avatar { width: 70px; height: 70px; font-size: 25px; border: 2px solid #c779ef; }
 .settings-banner h2 { font-size: 25px; }.settings-banner p { font-size: 12px; }
-.settings-banner-button { background: rgba(227,217,252,.07); border-color: #9d5aba; color: var(--fleng-lilac); font-size: 11px; }
+.settings-banner-button { background: rgba(227,217,252,.07); border-color: #9d5aba; color: var(--fleng-lilac); }
 .settings-card { background: var(--fleng-surface); padding: 23px; border-radius: 12px; border-color: var(--fleng-border); }
 .settings-card h2 { font-size: 15px; }.settings-card-heading { gap: 12px; margin-bottom: 20px; }
 .settings-card-heading p,.settings-password-header p { font-size: 11px; }
 .settings-card-icon { width: 35px; height: 35px; border-radius: 8px; }
 .settings-control { background: #1c1735; border-color: #352645; border-radius: 8px; min-height: 43px; font-size: 12px; }
-.settings-primary-button { min-height: 42px; font-size: 12px; }
 .settings-fields { grid-template-columns: 1fr; gap: 15px; }.settings-label { font-size: 11px; }
 .settings-information { max-width: 660px; }.settings-form-actions { flex-wrap: wrap; }
 .settings-form-actions .settings-primary-button { width: 100%; }
-.settings-outline-button { font-size: 11px; min-height: 40px; }
+/* One size, weight and alignment for every settings button; colour differs only by role. */
+.settings-page .settings-banner-button, .settings-page .settings-primary-button, .settings-page .settings-outline-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; max-width: 100%; padding: .55rem 1.25rem; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; } /* .settings-page outranks dashboard.css `.dashboard-page button { font: inherit }` */
+.settings-page .settings-primary-button:disabled, .settings-page .settings-outline-button:disabled, .settings-page .settings-banner-button:disabled { opacity: .5; cursor: not-allowed; transform: none; filter: none; }
+.settings-page button[aria-busy="true"]:disabled { opacity: .75; cursor: progress; }
+.settings-page button[aria-busy="true"]::before { content: ''; flex: none; width: .9em; height: .9em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: settings-spin .7s linear infinite; }
+@keyframes settings-spin { to { transform: rotate(360deg); } }
+#google-link-form .settings-outline-button { margin-top: 1rem; }
+/* Browser autofill must not repaint the field: keep the dark field colour, readable text and the focus ring. */
+.settings-control:-webkit-autofill, .settings-control:-webkit-autofill:hover, .settings-control:-webkit-autofill:active { -webkit-text-fill-color: #f7f1ff; caret-color: #f7f1ff; box-shadow: 0 0 0 1000px #1c1735 inset; transition: background-color 600000s 0s; }
+.settings-control:-webkit-autofill:focus { -webkit-text-fill-color: #f7f1ff; caret-color: #f7f1ff; border-color: #bf40fa; box-shadow: 0 0 0 1000px #1c1735 inset, 0 0 0 3px rgba(191,64,250,.25); }
+.settings-control:-moz-autofill, .settings-control:-moz-autofill:focus { background-color: #1c1735; color: #f7f1ff; }
+.settings-control:autofill, .settings-control:autofill:focus { background-color: #1c1735; color: #f7f1ff; }
+@media (max-width: 700px) {
+  .settings-card .settings-outline-button, .settings-form-actions .settings-primary-button, .settings-banner-button { width: 100%; min-height: 44px; }
+  .settings-password-header { align-items: stretch; flex-direction: column; }
+}
 .settings-password-header { align-items: start; flex-direction: column; }
 .settings-password-fields { grid-template-columns: 1fr; }
 .leaderboard-podium-card,.leaderboard-table-wrap,.catalog-card { border-radius: 13px; }
