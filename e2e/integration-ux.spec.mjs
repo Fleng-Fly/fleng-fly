@@ -161,7 +161,7 @@ test('landing interactive showcase works across tabs and EN/UK switch', async ({
   await page.goto('/');
   await expect(page.locator('#panel-demo-exercises')).toBeVisible();
   await expect(page.locator('#panel-demo-flashcards')).toBeHidden();
-  await expect(page.locator('#demo-exercise-prompt')).toContainText('happy to practise English');
+  await expect(page.locator('#demo-exercise-prompt')).toContainText('ready to start');
   await page.locator('#demo-exercise-options button', { hasText: 'am' }).click();
   await expect(page.locator('#demo-exercise-feedback')).toContainText('Correct · +1 XP');
   await page.locator('#demo-exercise-next').click();
@@ -177,7 +177,7 @@ test('landing interactive showcase works across tabs and EN/UK switch', async ({
 
   await page.locator('button[data-lang="uk"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
-  await expect(page.locator('#showcase-title')).toHaveText('Усередині Fleng');
+  await expect(page.locator('#showcase-title')).toHaveText('Як працює Fleng');
   await expect(page.locator('#tab-demo-exercises')).toHaveText('Вправи');
   expect(errors).toEqual([]);
 });

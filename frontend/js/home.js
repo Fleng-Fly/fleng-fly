@@ -3,7 +3,7 @@ import { t } from './i18n.js';
 
 const SAMPLE_EXERCISES = [
   {
-    prompt: 'I ___ happy to practise English every morning.',
+    prompt: 'I ___ ready to start today’s lesson.',
     options: ['am', 'is', 'are'],
     correctIndex: 0,
     expKey: 'home.exQ1Exp',
@@ -34,12 +34,12 @@ const SAMPLE_CARDS = [
   {
     word: 'straightaway',
     meaningKey: 'home.fcW2Meaning',
-    example: '“You see the result straightaway after checking an answer.”',
+    example: '“Let me know straightaway if you need help.”',
   },
   {
-    word: 'momentum',
+    word: 'reliable',
     meaningKey: 'home.fcW3Meaning',
-    example: '“Ten minutes a day is enough to keep your momentum going.”',
+    example: '“He is a reliable colleague who always keeps his word.”',
   },
 ];
 
