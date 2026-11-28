@@ -94,7 +94,7 @@ function bindPage() {
   });
   $('language-select').addEventListener('change', async () => {
     const select = $('language-select');
-    const chosen = select.value; // renderUser() resets the select to the still-current language
+    const chosen = select.value; // read once: renderUser() below re-renders the select
     select.disabled = true;
     feedback('language-feedback', t('settings.saving'));
     try {

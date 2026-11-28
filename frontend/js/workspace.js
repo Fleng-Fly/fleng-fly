@@ -19,7 +19,7 @@ export function askWorkspaceAI(detail) {
   return askAIAssistant(detail);
 }
 
-// Trusted static navigation markup, shared by Dashboard and Lessons.
+// Trusted static navigation markup, shared by every workspace page.
 // User and catalog data are assigned with textContent, never interpolated here.
 const templateHtml = `    <svg class="dashboard-icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="icon-grid" viewBox="0 0 24 24">

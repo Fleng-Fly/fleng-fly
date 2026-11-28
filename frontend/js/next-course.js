@@ -29,7 +29,8 @@ function isCompleted(entry) {
  *         | {status: 'complete', course: null, hasCompleted: true}
  *         | {status: 'none', course: null, hasCompleted: boolean}}
  *
- * Rules: only the curated main-line courses (`fleng-a0` … `fleng-b2`) take part; completed courses are never recommended; a course the learner is already
+ * Rules: only the curated main-line courses (`fleng-a0` … `fleng-b2`) take part;
+ * completed courses are never recommended; a course the learner is already
  * working on is "Continue", not "next", so it is skipped; courses below the placement
  * level are skipped; courses without lessons or outside A0–B2 are ignored. 'complete'
  * means every published main-line course is finished.

@@ -1,6 +1,6 @@
 /**
- * Centralised API client (vanilla JS). Mirrors the previous TypeScript client:
- * all HTTP concerns live here and page scripts only call these functions.
+ * Centralised API client: all HTTP concerns live here and page scripts only
+ * call these functions.
  *
  * Auth model:
  * - The access token lives in a module variable (memory only), never in
@@ -179,7 +179,7 @@ export async function apiFetch(path, init = {}, options = {}) {
   }
 }
 
-/* ── Endpoint helpers ───────────────────────────────────────────────── */
+// Endpoint helpers.
 
 export function register(input) {
   return withSessionLock(() => apiFetch('/auth/register', { method: 'POST', body: JSON.stringify(input) }, { retryOnUnauthorized: false }));

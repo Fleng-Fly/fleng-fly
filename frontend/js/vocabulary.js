@@ -258,7 +258,7 @@ function reconcilePractice(session) {
     return [task.wordId, { ...task, type: types.includes(task.type) ? task.type : 'flashcards' }];
   }));
   if (!tasks.size) return null;
-  // v1 queued previously missed words again. Their first review is already saved.
+  // Sessions saved before `skipped` existed re-queued missed words; drop them, their first review is saved.
   const skipped = session.skipped ?? [];
   const queue = [...new Set(session.queue)].filter((id) => tasks.has(id)
     && (session.skipped || !session.mistakes.includes(id)));

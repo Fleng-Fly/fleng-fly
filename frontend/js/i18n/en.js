@@ -605,7 +605,6 @@ export default {
   "progress.unavailable": "Progress is unavailable",
   "progress.private": "Your progress is private",
   "progress.privateText": "Sign in to view your learning statistics.",
-  // progress extra
   "progress.noLessons": "No published lessons yet.",
   // vocabulary
   "vocab.pageTitle": "My Words — Fleng",

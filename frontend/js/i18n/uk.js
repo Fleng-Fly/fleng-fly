@@ -605,7 +605,6 @@ export default {
   "progress.unavailable": "Прогрес недоступний",
   "progress.private": "Ваш прогрес приватний",
   "progress.privateText": "Увійдіть, щоб побачити статистику навчання.",
-  // progress extra
   "progress.noLessons": "Опублікованих уроків поки немає.",
   // vocabulary
   "vocab.pageTitle": "Мої слова — Fleng",
