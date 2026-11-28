@@ -79,7 +79,7 @@ through `frontend/js/api.js`; protected pages use `requireSession()`.
 
 | Area                                                     | Page                 | Status | Notes                                                                                                             |
 | -------------------------------------------------------- | -------------------- | ------ | ----------------------------------------------------------------------------------------------------------------- |
-| Landing                                                  | `/index.html`        | 🟢     | hero + live backend status                                                                                        |
+| Landing                                                  | `/index.html`        | 🟢     | split hero showcase, interactive preview tabs, bento grid, A0–B2 path, EN/UK CTA (`css/landing.css`, `js/home.js`) |
 | Login                                                    | `/login.html`        | 🟢     | real session                                                                                                      |
 | Register                                                 | `/register.html`     | 🟢     | account creation                                                                                                  |
 | Dashboard                                                | `/dashboard.html`    | 🟢     | protected; sidebar, catalog search, current course, profile, progress, streak and learned-word count from the API |
@@ -397,3 +397,12 @@ checks the requested port before preparation. `app/development.py` refuses mixed
 checkout imports/frontends and unintended new worktree databases, reports local
 paths and exposes the loopback-only checkout header. Existing SQLite is backed
 up and prepared in place; no migration or API/business-policy change is introduced.
+
+## Landing page redesign — 2026-11-28
+
+- `frontend/index.html`, `frontend/css/landing.css`, `frontend/js/home.js`:
+  Flutter/Android/Kotlin-inspired layout in Fleng's dark violet/lilac visual
+  system (split hero collage, 3-column pillars, interactive 4-tab workspace
+  preview with live sample exercise and 3D flashcard flip, 12-column bento grid,
+  A0–B2 level track, 3-step onboarding, gradient CTA banner and multi-column
+  footer) with full EN/UK `i18n` parity and signed-in CTA adaptation.

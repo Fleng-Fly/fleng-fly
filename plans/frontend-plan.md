@@ -166,3 +166,14 @@ existing practice/stream lifecycle and scoped styles. Details:
 - [ ] Guidance content for A2–B2 and teacher/translator review of A0–A1.
 - [ ] Translatable placement text.
 - [ ] Real-browser checks at 1440/768/390/360 px (no browser was available).
+
+## Landing page redesign — 2026-11-28
+
+- **Completed:** `frontend/index.html`, `frontend/css/landing.css`,
+  `frontend/js/home.js` and `frontend/js/i18n/{en,uk}.js` updated with a split
+  hero showcase collage, 3-column pillars, interactive 4-tab preview (live
+  sample exercise, 3D flashcard flip, placement preview, progress/streaks),
+  12-column bento grid, A0–B2 level path, closing gradient CTA banner and
+  multi-column footer.
+- **Completed:** E2E checks in `e2e/integration-ux.spec.mjs` extended for
+  landing responsiveness at 1440/768/390/360px and interactive tab/EN-UK flows.
