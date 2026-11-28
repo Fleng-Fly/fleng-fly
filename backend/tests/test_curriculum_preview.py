@@ -213,6 +213,10 @@ async def test_normal_app_keeps_drafts_hidden(preview, db_session):
         for path in ("/courses/fleng-a0", "/lessons/fleng-a0-classroom", "/preview/status"):
             assert (await client.get("/api/v1" + path)).status_code == 404
         headers = await login(client)
+        progress = (await client.get("/api/v1/progress/me", headers=headers)).json()
+        catalog = (await client.get("/api/v1/courses")).json()
+        assert [c["slug"] for c in progress["courses"]] == [c["slug"] for c in catalog]
+        assert "fleng-a0" not in {c["slug"] for c in progress["courses"]}
         assert (
             await client.post("/api/v1/lessons/fleng-a0-classroom/start", headers=headers)
         ).status_code == 404

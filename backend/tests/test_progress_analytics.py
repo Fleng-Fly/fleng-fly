@@ -223,3 +223,50 @@ async def test_query_count_does_not_grow_with_catalog(
         assert all(s.lstrip().upper().startswith("SELECT") for s in statements)
     finally:
         event.remove(engine, "before_cursor_execute", capture)
+
+
+async def test_progress_lists_exactly_the_catalog_with_own_lesson_counts(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """Every catalog course appears once, in catalog order, whether started or not."""
+    headers, user_id = await register(client, "parity@example.com")
+    _, other_id = await register(client, "parity-other@example.com")
+    big = await course(db_session, "big", 4)
+    small = await course(db_session, "small", 2)
+    await course(db_session, "untouched", 3)
+    await course(db_session, "hidden", 2, published=False)
+    for lesson in big[:1]:
+        db_session.add(LessonProgress(user_id=user_id, lesson_id=lesson.id, status="completed"))
+    for lesson in small:
+        db_session.add(LessonProgress(user_id=user_id, lesson_id=lesson.id, status="completed"))
+    for lesson in big:
+        db_session.add(LessonProgress(user_id=other_id, lesson_id=lesson.id, status="completed"))
+    await db_session.commit()
+
+    async def compare() -> dict:
+        catalog = (await client.get("/api/v1/courses")).json()
+        body = (await client.get(URL, headers=headers)).json()
+        slugs = [c["slug"] for c in body["courses"]]
+        assert slugs == [c["slug"] for c in catalog]
+        assert len(slugs) == len(set(slugs))
+        for row, listed in zip(body["courses"], catalog, strict=True):
+            assert row["lessonsTotal"] == listed["lessonCount"]
+            assert row["level"] == listed["level"]
+        return {c["slug"]: c for c in body["courses"]}
+
+    courses = await compare()
+    assert "hidden" not in courses
+    assert (courses["big"]["lessonsCompleted"], courses["big"]["lessonsTotal"]) == (1, 4)
+    assert courses["big"]["completionPercent"] == 25
+    assert courses["small"]["completionPercent"] == 100
+    assert courses["untouched"]["lessonsStarted"] == 0
+    assert courses["untouched"]["completionPercent"] == 0
+
+    # A newly imported course shows up at 0% with no client change; progress is untouched.
+    await course(db_session, "imported-later", 5)
+    await db_session.commit()
+    courses = await compare()
+    assert courses["imported-later"]["lessonsTotal"] == 5
+    assert courses["imported-later"]["completionPercent"] == 0
+    assert courses["big"]["completionPercent"] == 25
+    assert courses["small"]["completionPercent"] == 100

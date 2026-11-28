@@ -34,9 +34,12 @@ function metric(title, value, detail) {
 function courseRow(course) {
   const item = el('li', 'progress-course');
   const heading = el('div', 'progress-course-heading');
+  const name = el('div', 'progress-course-name');
+  if (typeof course.level === 'string' && course.level) name.append(el('span', 'progress-course-level', course.level));
   const link = el('a', undefined, course.title);
   link.href = `/course.html?slug=${encodeURIComponent(course.slug)}`;
-  heading.append(link, el('span', undefined, `${number.format(course.completionPercent)}%`));
+  name.append(link);
+  heading.append(name, el('span', 'progress-course-percent', `${number.format(course.completionPercent)}%`));
   const bar = el('progress');
   bar.max = 100;
   bar.value = course.completionPercent;

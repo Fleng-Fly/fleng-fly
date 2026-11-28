@@ -200,8 +200,10 @@ exercise resource yet. Exercise types and their answer shapes are documented in
 `Progress` = `{ userId, lessonsStarted, lessonsCompleted, exercisesCompleted,
 studyMinutes, xp, lastActivityAt, updatedAt, courses: CourseProgress[] }` where
 `CourseProgress` = `{ courseId, slug, title, level, lessonsTotal,
-lessonsStarted, lessonsCompleted }`. The original fields remain, so the response is
-backward-compatible.
+lessonsStarted, lessonsCompleted, completionPercent }`. `courses` lists every
+course that `GET /courses` lists for the same app — same visibility predicate,
+same `position, title` order, one entry each — including untouched courses at
+0%. The original fields remain, so the response is backward-compatible.
 
 Progress is server-derived. There is deliberately no client-writable `PATCH`:
 lesson start/completion is recorded by `POST /lessons/{slug}/start` and

@@ -112,6 +112,8 @@ authenticated caller; no answer keys are exposed by this read endpoint.
 
 `/progress/me` also returns `exercisesCompleted`, `xp` and a `courses[]`
 breakdown with `lessonsStarted` and `lessonsCompleted` per course (additive).
+`courses[]` mirrors `GET /courses` exactly (shared visibility predicate from
+`catalog/service.py`, same order), so untouched courses appear at 0%.
 
 `/progress/daily` returns the learner's daily goals and today's real activity:
 `{date, timezone, lessons:{goal,done}, vocabulary:{goal,done}}`. `PATCH /users/me` also

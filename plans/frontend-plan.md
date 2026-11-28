@@ -134,6 +134,8 @@ show Web 2026.11.16. External publishing and live authenticated QA remain pendin
 
 - Completed: isolated feat/progress-ui worktree based on analytics 99879f3;
   Progress page using real totals, active courses, completion and current/best streak.
+- Completed: Progress course list mirrors the catalog (all visible courses, 0% included,
+  level badge per row); parity with `GET /courses` is covered by backend tests.
 - Completed: null XP-history explanation, loading/empty/error/retry, safe rendering
   and session lifecycle; frontend regressions and Firefox at 1440/768/390/360 px.
 - Next: integrate the branch with the separately maintained workspace navigation

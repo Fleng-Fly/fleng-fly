@@ -59,6 +59,10 @@ async def test_existing_accounts_can_learn_all_drafts_only_on_loopback(db_sessio
             assert response.headers["x-fleng-mode"] == "local-development-drafts"
             assert len(response.json()) == 7
             assert {row["level"] for row in response.json()} >= {"A0", "A1", "A2", "B1", "B2"}
+            progress = (await c.get("/api/v1/progress/me", headers=auth)).json()
+            assert [row["slug"] for row in progress["courses"]] == [
+                row["slug"] for row in response.json()
+            ]
             lesson = (await c.get("/api/v1/lessons/fleng-a0-classroom", headers=auth)).json()
             word_list = await c.get(
                 "/api/v1/vocabulary/course-words?level=A0&limit=100", headers=auth

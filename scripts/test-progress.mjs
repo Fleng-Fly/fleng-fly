@@ -20,8 +20,8 @@ const data = () => ({
   streak: { current: 2, longest: 8 },
   xpHistory: { available: false, last7Days: null, last30Days: null },
   courses: [
-    { title: 'Everyday English', slug: 'daily', lessonsTotal: 3, lessonsCompleted: 1, completionPercent: 33.33 },
-    { title: 'Completed', slug: 'done', lessonsTotal: 2, lessonsCompleted: 2, completionPercent: 100 },
+    { title: 'Everyday English', slug: 'daily', level: 'B1', lessonsTotal: 3, lessonsCompleted: 1, completionPercent: 33.33 },
+    { title: 'Completed', slug: 'done', level: 'A0', lessonsTotal: 2, lessonsCompleted: 2, completionPercent: 100 },
     { title: 'New course', slug: 'new', lessonsTotal: 0, lessonsCompleted: 0, completionPercent: 0 },
   ],
 });
@@ -82,6 +82,17 @@ test('renders backend metrics, course percentages and unavailable history withou
   assert.equal(app.calls(), 1);
   assert.equal(app.target.attributes['aria-busy'], 'false');
   // Sidebar highlighting is owned by the shared workspace (mountWorkspace('progress')).
+});
+
+test('every backend course renders once in backend order with its own level and counts', async () => {
+  const many = data();
+  many.courses.push({ title: 'Imported later', slug: 'later', level: 'C1', lessonsTotal: 7, lessonsCompleted: 0, completionPercent: 0 });
+  const app = await page({ data: many });
+  const links = app.target.all('a').filter(a => a.href.startsWith('/course.html'));
+  assert.deepEqual(links.map(a => a.href), many.courses.map(c => `/course.html?slug=${c.slug}`));
+  assert.equal(app.target.all('progress').length, many.courses.length);
+  const text = app.target.textContent;
+  for (const value of ['B1', 'A0', 'C1', 'Imported later', '0 of 7']) assert.ok(text.includes(value), value);
 });
 
 test('new user keeps real zero metrics and gets a lesson action', async () => {

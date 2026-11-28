@@ -10,7 +10,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, func, select, true
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -24,6 +24,7 @@ from app.db.models import (
     VocabularyItem,
     VocabularyReview,
 )
+from app.modules.catalog.service import visible_course, visible_lesson_of_course
 from app.modules.gamification.service import streak
 from app.modules.progress.schemas import (
     CourseProgressResponse,
@@ -63,7 +64,11 @@ async def count_completed_exercises(db: AsyncSession, user_id: UUID) -> int:
 async def list_course_progress(
     db: AsyncSession, user_id: UUID, *, include_drafts: bool = False
 ) -> list[CourseProgressResponse]:
-    """Published courses with lesson totals and the caller's started/completed lessons."""
+    """Every catalog-visible course with the caller's started/completed lessons.
+
+    Uses the same visibility predicates and ordering as `GET /courses`, so the
+    Progress page lists exactly the catalog; untouched courses come back at 0%.
+    """
     statement = (
         select(
             Course,
@@ -71,13 +76,7 @@ async def list_course_progress(
             func.count(LessonProgress.id),
             func.count(LessonProgress.id).filter(LessonProgress.status == "completed"),
         )
-        .outerjoin(
-            Lesson,
-            and_(
-                Lesson.course_id == Course.id,
-                (true() if include_drafts else Lesson.is_published.is_(True)),
-            ),
-        )
+        .outerjoin(Lesson, visible_lesson_of_course(include_drafts))
         .outerjoin(
             LessonProgress,
             and_(
@@ -85,7 +84,7 @@ async def list_course_progress(
                 LessonProgress.user_id == user_id,
             ),
         )
-        .where(true() if include_drafts else Course.is_published.is_(True))
+        .where(visible_course(include_drafts))
         .group_by(Course.id)
         .order_by(Course.position, Course.title)
     )

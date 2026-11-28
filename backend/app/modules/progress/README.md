@@ -17,7 +17,9 @@ Existing response keys remain; additions are:
 - `courses[].completionPercent`: completed visible lessons / all visible lessons
   * 100, rounded to two decimal places; 0.0 for an empty course. Unstarted lessons
   remain in the denominator. Normal requests include published courses/lessons;
-  existing explicit local draft-preview visibility is preserved.
+  existing explicit local draft-preview visibility is preserved. The course list
+  reuses `visible_course` / `visible_lesson_of_course` from the catalog service,
+  so it always matches `GET /courses` (same courses, order and lesson totals).
 - `streak`: `{current, longest, lastActivityDate, timezone}`, from the existing
   gamification read service, identical to `GET /api/v1/streaks/me`.
 - `xpHistory`: `{available: false, reason: "XP_AWARD_HISTORY_NOT_RECORDED",

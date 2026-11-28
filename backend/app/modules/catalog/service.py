@@ -8,7 +8,7 @@ writes here; content is managed through seed/import operations.
 
 from dataclasses import dataclass
 
-from sqlalchemy import and_, func, select, true
+from sqlalchemy import ColumnElement, and_, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Course, Lesson
@@ -30,6 +30,19 @@ class CourseWithLessons:
     lessons: list[Lesson]
 
 
+def visible_course(include_drafts: bool = False) -> ColumnElement[bool]:
+    """The catalog's course visibility rule, shared with per-course progress."""
+    return true() if include_drafts else Course.is_published.is_(True)
+
+
+def visible_lesson_of_course(include_drafts: bool = False) -> ColumnElement[bool]:
+    """Join condition for the lessons that count toward a visible course."""
+    return and_(
+        Lesson.course_id == Course.id,
+        true() if include_drafts else Lesson.is_published.is_(True),
+    )
+
+
 def _lesson_summary(lesson: Lesson) -> LessonSummaryResponse:
     return LessonSummaryResponse(
         id=lesson.id,
@@ -48,14 +61,8 @@ async def list_published_courses(
     lesson_count = func.count(Lesson.id)
     statement = (
         select(Course, lesson_count)
-        .outerjoin(
-            Lesson,
-            and_(
-                Lesson.course_id == Course.id,
-                (true() if include_drafts else Lesson.is_published.is_(True)),
-            ),
-        )
-        .where(true() if include_drafts else Course.is_published.is_(True))
+        .outerjoin(Lesson, visible_lesson_of_course(include_drafts))
+        .where(visible_course(include_drafts))
         .group_by(Course.id)
         .order_by(Course.position, Course.title)
     )

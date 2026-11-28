@@ -47,8 +47,30 @@
   align-items: baseline;
   margin-bottom: 0.8rem;
 }
+.progress-page .progress-course-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+}
 .progress-page .progress-course a { overflow-wrap: anywhere; font-weight: 500; }
-.progress-page .progress-course-heading span { flex: none; color: var(--dash-lilac); }
+.progress-page .progress-course-level {
+  flex: none;
+  min-width: 2.1rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--dash-border);
+  border-radius: 999px;
+  color: #d994f6;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.progress-page .progress-course-percent {
+  flex: none;
+  color: var(--dash-lilac);
+  font-variant-numeric: tabular-nums;
+}
 .progress-page .progress-course p { margin: 0.65rem 0 0; font-size: 0.8rem; color: var(--dash-muted); }
 .progress-page progress {
   display: block;
