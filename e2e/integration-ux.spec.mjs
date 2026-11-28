@@ -35,6 +35,17 @@ for (const width of [1440, 768, 390, 360]) {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/');
     await expect(page.locator('.hero a[href="/register.html"]')).toBeVisible();
+    const landingSize = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(landingSize.content, `/ at ${width}px`).toBeLessThanOrEqual(landingSize.viewport + 1);
+    if (width === 1440 || width === 390) {
+      await page.screenshot({
+        path: info.outputPath(`landing-${width}.png`),
+        fullPage: true,
+      });
+    }
     await signIn(page);
     for (const path of pages) {
       await page.goto(path);
@@ -142,4 +153,31 @@ test('A0 sidecar guide, hint and Ukrainian wrong-answer explanation survive inte
   expect(graded.xpAwarded).toBe(0);
   await expect(page.locator('#lesson-last-answer')).toContainText(graded.wrongAnswerNote.uk);
   await expect(page.locator('#lesson-last-answer')).toContainText(graded.explanationLocalized.uk);
+});
+
+test('landing interactive showcase works across tabs and EN/UK switch', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(page.locator('#panel-demo-exercises')).toBeVisible();
+  await expect(page.locator('#panel-demo-flashcards')).toBeHidden();
+  await expect(page.locator('#demo-exercise-prompt')).toContainText('happy to practise English');
+  await page.locator('#demo-exercise-options button', { hasText: 'am' }).click();
+  await expect(page.locator('#demo-exercise-feedback')).toContainText('Correct · +1 XP');
+  await page.locator('#demo-exercise-next').click();
+  await expect(page.locator('#demo-exercise-prompt')).toContainText('London');
+
+  await page.locator('#tab-demo-flashcards').click();
+  await expect(page.locator('#panel-demo-flashcards')).toBeVisible();
+  await expect(page.locator('#demo-flashcard')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#demo-flashcard').click();
+  await expect(page.locator('#demo-flashcard')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#demo-fc-next').click();
+  await expect(page.locator('#demo-fc-counter')).toHaveText('2 / 3');
+
+  await page.locator('button[data-lang="uk"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+  await expect(page.locator('#showcase-title')).toHaveText('Оцініть Fleng ще до реєстрації');
+  await expect(page.locator('#tab-demo-exercises')).toHaveText('Вправи з перевіркою');
+  expect(errors).toEqual([]);
 });

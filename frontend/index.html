@@ -16,74 +16,743 @@
     <script defer src="/js/pwa.js"></script>
     <link rel="stylesheet" href="/css/fleng-theme.css" />
     <link rel="stylesheet" href="/css/motion.css" />
+    <link rel="stylesheet" href="/css/landing.css" />
   </head>
-  <body>
+  <body class="landing-page">
+    <a class="skip-link" href="#main-content" data-i18n="common.skipToContent">Skip to main content</a>
     <header id="site-header" class="site-header"></header>
 
-    <main class="container">
-      <section class="hero">
-        <span class="pill" data-i18n="home.pill">English from A0 to B2</span>
-        <h1 data-i18n="home.heading">Learn English step by step.</h1>
-        <p data-i18n="home.lead">
-          Short lessons with instant feedback, your own word collection and progress that is
-          saved to your account. Study a little every day.
-        </p>
-        <div class="actions hero-actions">
-          <a class="btn btn-primary btn-lg" href="/register.html" data-i18n="home.start">Start learning</a>
-          <a class="btn btn-secondary btn-lg" href="/login.html" data-i18n="auth.login">Log in</a>
+    <main id="main-content">
+      <section class="hero landing-hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="pill" data-i18n="home.pill">English from A0 to B2</span>
+            <h1>
+              <span data-i18n="home.heading">Learn English step by step.</span>
+              <span class="landing-gradient-text" data-i18n="home.headingAccent">Build real fluency.</span>
+            </h1>
+            <p class="hero-lead" data-i18n="home.lead">
+              Short lessons with instant feedback, your own word collection and progress that is
+              saved to your account. Study a little every day.
+            </p>
+            <div class="actions hero-actions" id="hero-actions">
+              <a
+                class="btn btn-primary btn-lg landing-btn-pill"
+                href="/register.html"
+                data-i18n="home.start"
+              >
+                Start learning
+              </a>
+              <a
+                class="btn btn-secondary btn-lg landing-btn-pill"
+                href="/login.html"
+                data-i18n="auth.login"
+              >
+                Log in
+              </a>
+            </div>
+            <p class="hero-note" data-i18n="home.note">Free to join. It takes less than a minute.</p>
+            <ul class="hero-highlights">
+              <li>
+                <span class="highlight-dot" aria-hidden="true"></span>
+                <span data-i18n="home.badgeLevels">A0–B2 tracks</span>
+              </li>
+              <li>
+                <span class="highlight-dot highlight-dot-success" aria-hidden="true"></span>
+                <span data-i18n="home.badgeFeedback">Instant feedback</span>
+              </li>
+              <li>
+                <span class="highlight-dot highlight-dot-cyan" aria-hidden="true"></span>
+                <span data-i18n="home.badgeBilingual">EN / UK interface</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="hero-stage" aria-hidden="true">
+            <div class="hero-stage-glow"></div>
+
+            <div class="hero-mockup-float hero-mockup-streak">
+              <svg class="streak-ring" viewBox="0 0 40 40">
+                <defs>
+                  <linearGradient id="fleng-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#bf40fa" />
+                    <stop offset="100%" stop-color="#22d3ee" />
+                  </linearGradient>
+                </defs>
+                <circle class="streak-ring-track" cx="20" cy="20" r="16" />
+                <circle class="streak-ring-fill" cx="20" cy="20" r="16" />
+              </svg>
+              <div>
+                <span class="float-label" data-i18n="home.stageStreakLabel">Study streak</span>
+                <span class="float-value" data-i18n="home.stageStreakValue">7 days</span>
+              </div>
+            </div>
+
+            <div class="hero-mockup-main">
+              <div class="mockup-top">
+                <span class="mockup-chip" data-i18n="home.stageCourse">Everyday Conversations · B1</span>
+                <span class="mockup-xp-pill">+1 XP</span>
+              </div>
+              <p class="mockup-eyebrow" data-i18n="home.stageEyebrow">Interactive lesson preview</p>
+              <p class="mockup-question" data-i18n="home.stagePrompt">Choose the natural reply:</p>
+              <div class="mockup-options">
+                <div class="mockup-option">
+                  <span>Repeat me, please.</span>
+                </div>
+                <div class="mockup-option is-correct">
+                  <span>Could you repeat that, please?</span>
+                  <span class="mockup-check">✓</span>
+                </div>
+                <div class="mockup-option">
+                  <span>Say again to me now.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-mockup-float hero-mockup-word">
+              <span class="word-pill" data-i18n="home.stageWordLabel">Flashcard</span>
+              <span class="word-head">settle in</span>
+              <span class="word-sub" data-i18n="home.stageWordMeaning">
+                to settle in — feel comfortable in a new place
+              </span>
+            </div>
+          </div>
         </div>
-        <p class="hero-note muted text-sm" data-i18n="home.note">Free to join. It takes less than a minute.</p>
       </section>
 
-      <section class="how" aria-labelledby="how-title">
-        <h2 id="how-title" class="section-title" data-i18n="home.howTitle">What happens after you sign up</h2>
-        <ol class="steps">
-          <li class="card">
-            <span class="step-number" aria-hidden="true">1</span>
-            <h3 data-i18n="home.step1Title">Create an account</h3>
-            <p class="text-sm muted" data-i18n="home.step1Text">Just a name, an email and a password.</p>
-          </li>
-          <li class="card">
-            <span class="step-number" aria-hidden="true">2</span>
-            <h3 data-i18n="home.step2Title">Find your level</h3>
-            <p class="text-sm muted" data-i18n="home.step2Text">
-              Take the short placement test, or skip it and choose any course yourself.
-            </p>
-          </li>
-          <li class="card">
-            <span class="step-number" aria-hidden="true">3</span>
-            <h3 data-i18n="home.step3Title">Learn in short lessons</h3>
-            <p class="text-sm muted" data-i18n="home.step3Text">
-              Read the explanation, do the exercises and see the result right away.
-            </p>
-          </li>
-        </ol>
+      <section
+        id="features"
+        class="landing-section"
+        aria-label="Features"
+        data-i18n-attr="aria-label:home.featuresLabel"
+      >
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="home.pillarsEyebrow">BUILT FOR DAILY MOMENTUM</p>
+            <h2 data-i18n="home.pillarsTitle">Everything works together in one calm dark workspace</h2>
+          </div>
+
+          <div class="pillars-grid">
+            <article class="pillar-card">
+              <div class="pillar-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <h3 data-i18n="home.f1Title">Structured courses</h3>
+              <p data-i18n="home.f1Text">
+                Courses from A0 to B2 with lessons that build on each other.
+              </p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon pillar-icon-cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 3v18h18" />
+                  <path d="m7 14 4-4 4 3 5-6" />
+                </svg>
+              </div>
+              <h3 data-i18n="home.f2Title">Progress you can see</h3>
+              <p data-i18n="home.f2Text">
+                Completed lessons, XP and your study streak are saved on the server.
+              </p>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="14" height="14" rx="2.5" />
+                  <path d="M7 9h6M7 13h4M17 9h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1" />
+                </svg>
+              </div>
+              <h3 data-i18n="home.f3Title">Your own words</h3>
+              <p data-i18n="home.f3Text">
+                Save new words from lessons and practise them with flashcards.
+              </p>
+            </article>
+          </div>
+        </div>
       </section>
 
-      <section class="feature-grid" aria-label="Features" data-i18n-attr="aria-label:home.featuresLabel">
-        <div class="card">
-          <h2 class="section-title" data-i18n="home.f1Title">Structured courses</h2>
-          <p class="text-sm muted" data-i18n="home.f1Text">
-            Courses from A0 to B2 with lessons that build on each other.
-          </p>
+      <section id="preview" class="landing-section" aria-labelledby="showcase-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="home.showcaseEyebrow">TRY IT RIGHT HERE</p>
+            <h2 id="showcase-title" data-i18n="home.showcaseTitle">
+              See how Fleng feels before you sign up
+            </h2>
+            <p class="section-lead" data-i18n="home.showcaseLead">
+              Switch between live lesson exercises, 3D flashcards, level placement and saved progress.
+            </p>
+          </div>
+
+          <div class="showcase-shell">
+            <div class="showcase-bar">
+              <div class="showcase-badge">
+                <span class="showcase-badge-star" aria-hidden="true">✦</span>
+                <span>Fleng Workspace</span>
+              </div>
+              <div class="showcase-tabs" role="tablist" aria-label="Workspace preview" data-i18n-attr="aria-label:home.showcaseTitle">
+                <button
+                  id="tab-demo-exercises"
+                  class="showcase-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="panel-demo-exercises"
+                  data-tab="exercises"
+                  data-i18n="home.tabExercises"
+                >
+                  Graded exercises
+                </button>
+                <button
+                  id="tab-demo-flashcards"
+                  class="showcase-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-demo-flashcards"
+                  tabindex="-1"
+                  data-tab="flashcards"
+                  data-i18n="home.tabFlashcards"
+                >
+                  Flashcards
+                </button>
+                <button
+                  id="tab-demo-placement"
+                  class="showcase-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-demo-placement"
+                  tabindex="-1"
+                  data-tab="placement"
+                  data-i18n="home.tabPlacement"
+                >
+                  Placement test
+                </button>
+                <button
+                  id="tab-demo-progress"
+                  class="showcase-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-demo-progress"
+                  tabindex="-1"
+                  data-tab="progress"
+                  data-i18n="home.tabProgress"
+                >
+                  Progress &amp; streaks
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel 1: Interactive Exercise -->
+            <div
+              id="panel-demo-exercises"
+              class="showcase-panel"
+              role="tabpanel"
+              aria-labelledby="tab-demo-exercises"
+            >
+              <div class="showcase-info">
+                <h3 data-i18n="home.exPanelTitle">Short questions, instant answers</h3>
+                <p data-i18n="home.exPanelText">
+                  Every exercise checks your answer on the server, awards XP once, and explains why an
+                  option works or does not.
+                </p>
+                <ul class="showcase-bullets">
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.exBullet1">
+                      Multiple choice, letter tiles, short answers and self-check
+                    </span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.exBullet2">
+                      Optional hints and EN/UK explanations on A0–A1 lessons
+                    </span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.exBullet3">
+                      Resumable progress — pick up mid-lesson anytime
+                    </span>
+                  </li>
+                </ul>
+                <a class="btn btn-primary landing-btn-pill" href="/register.html" data-i18n="home.start">
+                  Start learning
+                </a>
+              </div>
+
+              <div class="showcase-stage">
+                <div class="demo-surface">
+                  <div class="demo-header">
+                    <span class="demo-kicker" data-i18n="home.exSampleLabel">Try a sample question</span>
+                    <button
+                      id="demo-exercise-next"
+                      class="demo-next-btn"
+                      type="button"
+                      data-i18n="home.exNextSample"
+                    >
+                      Next sample
+                    </button>
+                  </div>
+                  <p id="demo-exercise-prompt" class="demo-prompt"></p>
+                  <div id="demo-exercise-options" class="demo-options"></div>
+                  <div id="demo-exercise-feedback" class="demo-feedback" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Interactive 3D Flashcards -->
+            <div
+              id="panel-demo-flashcards"
+              class="showcase-panel"
+              role="tabpanel"
+              aria-labelledby="tab-demo-flashcards"
+              hidden
+            >
+              <div class="showcase-info">
+                <h3 data-i18n="home.fcPanelTitle">Your own words, ready in 4 modes</h3>
+                <p data-i18n="home.fcPanelText">
+                  Save vocabulary straight from any lesson or browse course word lists, then practise
+                  with interactive flashcards.
+                </p>
+                <ul class="showcase-bullets">
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.fcBullet1">Flip cards with keyboard, click or tap</span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.fcBullet2">1-day retry / 7-day remembered review queue</span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.fcBullet3">Personal word bank plus curated course vocabulary</span>
+                  </li>
+                </ul>
+                <a class="btn btn-primary landing-btn-pill" href="/register.html" data-i18n="home.start">
+                  Start learning
+                </a>
+              </div>
+
+              <div class="showcase-stage">
+                <div class="demo-surface">
+                  <button
+                    id="demo-flashcard"
+                    class="flashcard-turn landing-flashcard"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span class="flashcard-inner">
+                      <span class="flashcard-face flashcard-front" aria-hidden="false">
+                        <span class="flashcard-kicker" data-i18n="home.fcFrontLabel">English</span>
+                        <span id="demo-fc-word" class="flashcard-word"></span>
+                        <span class="flashcard-hint" data-i18n="home.fcClickToFlip">
+                          Click or press Space to flip
+                        </span>
+                      </span>
+                      <span class="flashcard-face flashcard-back" aria-hidden="true">
+                        <span class="flashcard-kicker" data-i18n="home.fcBackLabel">Meaning &amp; example</span>
+                        <span id="demo-fc-meaning" class="flashcard-word"></span>
+                        <span id="demo-fc-example" class="flashcard-example"></span>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="landing-flashcard-controls">
+                    <button id="demo-fc-prev" class="demo-next-btn" type="button" data-i18n="home.fcPrev">
+                      Previous
+                    </button>
+                    <span id="demo-fc-counter" class="flashcard-counter">1 / 3</span>
+                    <button id="demo-fc-next" class="demo-next-btn" type="button" data-i18n="home.fcNext">
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Placement Test -->
+            <div
+              id="panel-demo-placement"
+              class="showcase-panel"
+              role="tabpanel"
+              aria-labelledby="tab-demo-placement"
+              hidden
+            >
+              <div class="showcase-info">
+                <h3 data-i18n="home.plPanelTitle">Start at the level that fits you</h3>
+                <p data-i18n="home.plPanelText">
+                  Take the optional resumable diagnostic to estimate your CEFR starting point from A1
+                  to B2 without affecting your XP.
+                </p>
+                <ul class="showcase-bullets">
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.plBullet1">
+                      Pause and resume anytime without losing answers
+                    </span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.plBullet2">
+                      Highlights recommended courses in your catalog
+                    </span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.plBullet3">
+                      Or skip it and open any A0–B2 course directly
+                    </span>
+                  </li>
+                </ul>
+                <a class="btn btn-primary landing-btn-pill" href="/register.html" data-i18n="home.start">
+                  Start learning
+                </a>
+              </div>
+
+              <div class="showcase-stage">
+                <div class="demo-surface">
+                  <div class="placement-scale" aria-hidden="true">
+                    <div class="placement-step">A1</div>
+                    <div class="placement-step">A2</div>
+                    <div class="placement-step is-active">B1</div>
+                    <div class="placement-step">B2</div>
+                  </div>
+                  <div class="placement-result-card">
+                    <span class="demo-kicker" data-i18n="home.plEstimateLabel">Estimated starting point</span>
+                    <strong data-i18n="home.plEstimateLevel">B1 · Intermediate</strong>
+                  </div>
+                  <div class="placement-result-card">
+                    <span class="demo-kicker" data-i18n="home.plRecommendedLabel">Recommended course</span>
+                    <strong data-i18n="home.plRecommendedTitle">Everyday Conversations</strong>
+                    <small data-i18n="home.plRecommendedMeta">Guided B1 track · 4 graded lessons</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Progress & Streaks -->
+            <div
+              id="panel-demo-progress"
+              class="showcase-panel"
+              role="tabpanel"
+              aria-labelledby="tab-demo-progress"
+              hidden
+            >
+              <div class="showcase-info">
+                <h3 data-i18n="home.prPanelTitle">Progress saved on every step</h3>
+                <p data-i18n="home.prPanelText">
+                  Track completed lessons, daily study streaks, learned words and all-time XP on the
+                  leaderboard.
+                </p>
+                <ul class="showcase-bullets">
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.prBullet1">Once-only XP so progress stays meaningful</span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.prBullet2">Current and longest daily study streaks</span>
+                  </li>
+                  <li>
+                    <span class="bullet-check" aria-hidden="true">✓</span>
+                    <span data-i18n="home.prBullet3">All-time learner leaderboard with your global rank</span>
+                  </li>
+                </ul>
+                <a class="btn btn-primary landing-btn-pill" href="/register.html" data-i18n="home.start">
+                  Start learning
+                </a>
+              </div>
+
+              <div class="showcase-stage">
+                <div class="demo-surface progress-preview-stack">
+                  <div class="progress-metric-box">
+                    <div class="progress-metric-head">
+                      <span data-i18n="home.prStreakLabel">Weekly streak</span>
+                      <strong data-i18n="home.prStreakVal">7-day streak</strong>
+                    </div>
+                    <div class="streak-week" aria-hidden="true">
+                      <span class="streak-day">M</span>
+                      <span class="streak-day">T</span>
+                      <span class="streak-day">W</span>
+                      <span class="streak-day">T</span>
+                      <span class="streak-day">F</span>
+                      <span class="streak-day">S</span>
+                      <span class="streak-day is-today">S</span>
+                    </div>
+                  </div>
+                  <div class="progress-metric-box">
+                    <div class="progress-metric-head">
+                      <span data-i18n="home.prCourseLabel">Course completion</span>
+                      <strong data-i18n="home.prCourseVal">75% · 3 / 4 lessons</strong>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                  </div>
+                  <div class="progress-metric-box">
+                    <div class="progress-metric-head">
+                      <span data-i18n="home.prXpLabel">Total XP</span>
+                      <strong data-i18n="home.prXpVal">240 XP</strong>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width: 82%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="card">
-          <h2 class="section-title" data-i18n="home.f2Title">Progress you can see</h2>
-          <p class="text-sm muted" data-i18n="home.f2Text">
-            Completed lessons, XP and your study streak are saved on the server.
-          </p>
+      </section>
+
+      <section class="landing-section" aria-labelledby="bento-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="home.bentoEyebrow">DESIGNED FOR CLARITY</p>
+            <h2 id="bento-title" data-i18n="home.bentoTitle">Focused tools that keep you moving</h2>
+            <p class="section-lead" data-i18n="home.bentoLead">
+              No clutter, no noisy gimmicks — just structured practice, clear explanations and reliable
+              tracking.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="bento-card bento-wide">
+              <div>
+                <span class="bento-tag" data-i18n="home.bento1Tag">4 exercise formats</span>
+                <h3 data-i18n="home.bento1Title">Active recall, not passive tapping</h3>
+                <p data-i18n="home.bento1Text">
+                  Practise with multiple choice, interactive letter tiles, short written answers and
+                  self-check prompts.
+                </p>
+              </div>
+              <div class="bento-visual" aria-hidden="true">
+                <div class="tile-row">
+                  <span class="demo-tile">H</span>
+                  <span class="demo-tile">E</span>
+                  <span class="demo-tile">L</span>
+                  <span class="demo-tile">L</span>
+                  <span class="demo-tile">O</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="bento-card bento-narrow">
+              <div>
+                <span class="bento-tag" data-i18n="home.bento2Tag">EN &amp; UK guidance</span>
+                <h3 data-i18n="home.bento2Title">Hints &amp; explanations in plain language</h3>
+                <p data-i18n="home.bento2Text">
+                  Switch the interface between English and Ukrainian anytime while keeping English lesson
+                  content front and centre.
+                </p>
+              </div>
+              <div class="bento-visual">
+                <div class="hint-snippet">
+                  <span class="hint-badge" data-i18n="home.bento2HintChip">Hint</span>
+                  <span data-i18n="home.bento2HintSample">
+                    Present simple uses the base verb after "I / you / we / they".
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <article class="bento-card bento-narrow">
+              <div>
+                <span class="bento-tag" data-i18n="home.bento3Tag">Vocabulary &amp; review</span>
+                <h3 data-i18n="home.bento3Title">Four practice modes for your saved words</h3>
+                <p data-i18n="home.bento3Text">
+                  Collect words from courses or add your own, then review due items on a clear 1-day /
+                  7-day cycle.
+                </p>
+              </div>
+              <div class="bento-visual">
+                <div class="mode-pills">
+                  <span class="mode-pill" data-i18n="home.bento3Mode1">Flashcards</span>
+                  <span class="mode-pill" data-i18n="home.bento3Mode2">Type it</span>
+                  <span class="mode-pill" data-i18n="home.bento3Mode3">Match</span>
+                  <span class="mode-pill" data-i18n="home.bento3Mode4">Quiz</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="bento-card bento-wide">
+              <div>
+                <span class="bento-tag" data-i18n="home.bento4Tag">Streaks &amp; rank</span>
+                <h3 data-i18n="home.bento4Title">Daily streaks and friendly ranking</h3>
+                <p data-i18n="home.bento4Text">
+                  Build consistency with daily activity tracking, achievements and an all-time XP
+                  leaderboard.
+                </p>
+              </div>
+              <div class="bento-visual" aria-hidden="true">
+                <div class="mini-bars">
+                  <div class="mini-bar-row">
+                    <span>#1</span>
+                    <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 92%"></div></div>
+                    <span>480 XP</span>
+                  </div>
+                  <div class="mini-bar-row">
+                    <span>#2</span>
+                    <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 74%"></div></div>
+                    <span>365 XP</span>
+                  </div>
+                  <div class="mini-bar-row">
+                    <span>#3</span>
+                    <div class="mini-bar-track"><div class="mini-bar-fill" style="width: 58%"></div></div>
+                    <span>240 XP</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
-        <div class="card">
-          <h2 class="section-title" data-i18n="home.f3Title">Your own words</h2>
-          <p class="text-sm muted" data-i18n="home.f3Text">
-            Save new words from lessons and practise them with flashcards.
-          </p>
+      </section>
+
+      <section id="levels" class="landing-section" aria-labelledby="levels-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="home.levelsEyebrow">CURRICULUM PATH</p>
+            <h2 id="levels-title" data-i18n="home.levelsTitle">Clear progression from A0 to B2</h2>
+            <p class="section-lead" data-i18n="home.levelsLead">
+              Start from absolute basics or jump straight into intermediate conversations — every course
+              is open once you sign in.
+            </p>
+          </div>
+
+          <div class="levels-grid">
+            <article class="level-card">
+              <span class="level-code level-a0">A0</span>
+              <h3 data-i18n="home.lvlA0Name">Introductory</h3>
+              <p data-i18n="home.lvlA0Text">
+                First greetings, alphabet sounds, numbers and simple everyday words.
+              </p>
+            </article>
+            <article class="level-card">
+              <span class="level-code level-a1">A1</span>
+              <h3 data-i18n="home.lvlA1Name">Beginner</h3>
+              <p data-i18n="home.lvlA1Text">
+                Core verb "to be", introductions, days, dates and basic sentence order.
+              </p>
+            </article>
+            <article class="level-card">
+              <span class="level-code level-a2">A2</span>
+              <h3 data-i18n="home.lvlA2Name">Elementary</h3>
+              <p data-i18n="home.lvlA2Text">
+                Everyday routines, shopping, travel questions and past simple stories.
+              </p>
+            </article>
+            <article class="level-card">
+              <span class="level-code level-b1">B1</span>
+              <h3 data-i18n="home.lvlB1Name">Intermediate</h3>
+              <p data-i18n="home.lvlB1Text">
+                Natural small talk, asking for help, past experiences and present perfect.
+              </p>
+            </article>
+            <article class="level-card">
+              <span class="level-code level-b2">B2</span>
+              <h3 data-i18n="home.lvlB2Name">Upper-intermediate</h3>
+              <p data-i18n="home.lvlB2Text">
+                Nuanced opinions, workplace phrasing, conditionals and confident fluency.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-section how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="how-title" data-i18n="home.howTitle">What happens after you sign up</h2>
+          </div>
+          <ol class="steps">
+            <li class="card">
+              <span class="step-number" aria-hidden="true">1</span>
+              <h3 data-i18n="home.step1Title">Create an account</h3>
+              <p class="text-sm muted" data-i18n="home.step1Text">
+                Just a name, an email and a password.
+              </p>
+            </li>
+            <li class="card">
+              <span class="step-number" aria-hidden="true">2</span>
+              <h3 data-i18n="home.step2Title">Find your level</h3>
+              <p class="text-sm muted" data-i18n="home.step2Text">
+                Take the short placement test, or skip it and choose any course yourself.
+              </p>
+            </li>
+            <li class="card">
+              <span class="step-number" aria-hidden="true">3</span>
+              <h3 data-i18n="home.step3Title">Learn in short lessons</h3>
+              <p class="text-sm muted" data-i18n="home.step3Text">
+                Read the explanation, do the exercises and see the result right away.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="landing-section cta-section" aria-labelledby="cta-title">
+        <div class="container">
+          <div class="cta-banner">
+            <p class="section-eyebrow" data-i18n="home.ctaEyebrow">READY WHEN YOU ARE</p>
+            <h2 id="cta-title" data-i18n="home.ctaTitle">
+              Start your first English lesson in under a minute.
+            </h2>
+            <p data-i18n="home.ctaLead">
+              Create a free account to unlock all A0–B2 courses, interactive exercises, vocabulary
+              flashcards and saved progress.
+            </p>
+            <div class="actions" id="closing-cta-actions">
+              <a
+                class="btn btn-primary btn-lg landing-btn-pill"
+                href="/register.html"
+                data-i18n="home.ctaPrimary"
+              >
+                Create free account
+              </a>
+              <a
+                class="btn btn-secondary btn-lg landing-btn-pill"
+                href="/login.html"
+                data-i18n="auth.login"
+              >
+                Log in
+              </a>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="container" data-i18n="footer.tagline">Fleng — learn English, every day.</div>
+    <footer class="site-footer landing-footer">
+      <div class="container landing-footer-grid">
+        <div>
+          <div class="footer-brand-line">
+            <span class="footer-brand-star" aria-hidden="true">✦</span>
+            <span>Fleng</span>
+          </div>
+          <p class="footer-tagline" data-i18n="footer.tagline">Fleng — learn English, every day.</p>
+        </div>
+        <div class="footer-col">
+          <h3 data-i18n="home.footerExplore">Explore</h3>
+          <ul class="footer-links">
+            <li><a href="#preview" data-i18n="home.footerPreview">Interactive preview</a></li>
+            <li><a href="#features" data-i18n="home.footerFeatures">Features</a></li>
+            <li><a href="#levels" data-i18n="home.footerLevels">Levels A0–B2</a></li>
+            <li><a href="#how-title" data-i18n="home.footerHow">How it works</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3 data-i18n="home.footerAccount">Account</h3>
+          <ul class="footer-links" id="footer-account-links">
+            <li><a href="/register.html" data-i18n="auth.signup">Sign up</a></li>
+            <li><a href="/login.html" data-i18n="auth.login">Log in</a></li>
+          </ul>
+        </div>
+      </div>
     </footer>
 
     <script type="module" src="/js/home.js"></script>
