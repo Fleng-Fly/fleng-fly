@@ -81,6 +81,10 @@ challenges ──► progress/gamification
 
 ## Frontend (static HTML / CSS / vanilla JavaScript)
 
+Shared EN/UK dictionaries cover interface text, test copy, Fleng AI controls and
+Progress achievements. `placement-copy.js` maps diagnostic results and course
+recommendations into the active locale. See [frontend localization](../docs/frontend-i18n.md).
+
 Served by FastAPI from `frontend/`; no framework and no build step. HTTP goes
 through `frontend/js/api.js`; protected pages use `requireSession()`.
 
@@ -474,3 +478,17 @@ up and prepared in place; no migration or API/business-policy change is introduc
   `model_supported()` allows concrete models, or `openrouter/auto` only with `AI_ALLOW_AUTO_ROUTER`.
 - `modules/ai/billing.py`: for `openrouter/auto` only `usage.cost` settles; otherwise the hold.
 - `GET /vocabulary/course-words` additionally returns `lessonId/lessonSlug/lessonTitle`.
+- Course Words links to A0–B2 tests. `vocabulary.js` samples the existing
+  level-filtered catalog and reuses Mixed Practice with tab-local results.
+- `db/vocabulary_courses.py` publishes five supplementary workshops during
+  catalog preparation using existing course, lesson and exercise models.
+
+## Reading practice (frontend)
+
+- `frontend/reading.html`: protected workspace catalog and reading player.
+- `frontend/js/reading-content.js`: 30 original passages, A0–B2, 300 questions.
+- `frontend/js/reading-state.js`: practice grading, validation and draft restore.
+- `frontend/js/reading.js`: catalog, filters, test, results and per-account browser storage.
+- `scripts/test-reading.mjs`: content/grade/restore tests.
+- Uses existing workspace, session, i18n, catalog and lesson styles; no backend or AI changes.
+- Browser-local progress is separate from server-verified XP and course completion.

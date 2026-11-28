@@ -156,16 +156,12 @@ test('changing the language saves only the language and applies it', async () =>
   app.node('language-select').value = 'Ukrainian';
   await app.node('language-select').events.change();
   assert.deepEqual(named(app.calls, 'updateCurrentUser'), [['updateCurrentUser', { preferredLanguage: 'Ukrainian' }]]);
-  assert.deepEqual(named(app.calls, 'setLang'), [['setLang', 'uk']]);
+  assert.deepEqual(named(app.calls, 'setLang'), [['setLang', 'uk', { accountSaved: true }]]);
 });
 
-test('Reading is not in the shared sidebar', async () => {
+test('the shared sidebar links Reading and the core sections', async () => {
   const workspace = await readFile('frontend/js/workspace.js', 'utf8');
-  assert.doesNotMatch(workspace, /reading\.html/);
-  assert.doesNotMatch(workspace, /icon-reading/);
-  assert.equal('ws.reading' in english, false);
-  assert.equal('ws.reading' in ukrainian, false);
-  for (const link of ['/courses.html', '/progress.html', '/leaderboard.html', '/settings.html']) assert.ok(workspace.includes(`href="${link}"`), link);
+  for (const link of ['/courses.html', '/reading.html', '/progress.html', '/leaderboard.html', '/settings.html']) assert.ok(workspace.includes(`href="${link}"`), link);
 });
 
 test('settings fields keep the dark theme under browser autofill (Chromium and Firefox)', async () => {

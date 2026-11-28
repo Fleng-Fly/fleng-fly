@@ -98,8 +98,9 @@ function bindPage() {
     select.disabled = true;
     feedback('language-feedback', t('settings.saving'));
     try {
-      renderUser(await updateCurrentUser({ preferredLanguage: chosen }), false);
-      await setLang(languageFromAccount(chosen) || 'en');
+      const updated = await updateCurrentUser({ preferredLanguage: chosen });
+      await setLang(languageFromAccount(updated.preferredLanguage) || 'en', { accountSaved: true });
+      renderUser(updated, false);
       feedback('language-feedback', t('settings.langSaved'));
       window.location.reload();
     } catch (error) {

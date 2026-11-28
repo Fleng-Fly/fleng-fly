@@ -31,7 +31,7 @@ router = APIRouter(prefix="/vocabulary", tags=["vocabulary"])
 async def course_words(
     course_id: UUID | None = Query(None, alias="courseId"),
     level: CefrLevel | None = None,
-    limit: int = Query(50, ge=1, le=100),
+    limit: int = Query(50, ge=1, le=1000),
     offset: int = Query(0, ge=0),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),

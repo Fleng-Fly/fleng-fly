@@ -8,6 +8,8 @@ import { mountWorkspace, setWorkspaceUser } from './workspace.js';
 const $ = (id) => document.getElementById(id);
 let courses = new Map(), words = [], request = 0, sessionReady = false;
 const saved = new Set();
+const PAGE_SIZE = 100, FETCH_SIZE = 1000;
+let pageIndex = 0;
 const normalizeSearch = (value) => value.normalize('NFKC').toLowerCase()
   .replace(/[’‘ʼ]/g, "'").trim().replace(/\s+/g, ' ');
 const englishKeys = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
@@ -55,11 +57,19 @@ function render() {
   const target = $('course-word-list');
   target.replaceChildren();
   if (!visible.length) {
+    $('course-word-pager').hidden = true;
     if (!$('course-words-loading').hidden || !$('course-words-error').hidden) return;
     target.append(el('p', 'word-empty', query ? t('cw.noMatch') : t('cw.none')));
     return;
   }
-  for (const word of visible) {
+  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  pageIndex = Math.min(pageIndex, pages - 1);
+  const pager = $('course-word-pager');
+  pager.hidden = pages <= 1;
+  $('course-word-page').textContent = t('cw.page', { page: pageIndex + 1, pages });
+  $('course-word-prev').disabled = pageIndex === 0;
+  $('course-word-next').disabled = pageIndex >= pages - 1;
+  for (const word of visible.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE)) {
     const row = el('article', 'word-row course-word-row');
     const copy = el('div', 'word-copy');
     const course = courses.get(word.courseId);
@@ -108,6 +118,8 @@ function fillLessons() {
 
 async function load() {
   const serial = ++request;
+  pageIndex = 0;
+  $('course-word-pager').hidden = true;
   words = [];
   $('word-lesson').value = '';
   $('word-lesson').disabled = true;
@@ -127,11 +139,11 @@ async function load() {
       sessionReady = true;
     }
     const courseId = $('word-course').value;
-    for (let offset = 0; ; offset += 100) {
-      const page = await listCourseWords(courseId, offset);
+    for (let offset = 0; ; offset += FETCH_SIZE) {
+      const page = await listCourseWords(courseId, offset, FETCH_SIZE);
       if (serial !== request) return;
       words.push(...page);
-      if (page.length < 100) break;
+      if (page.length < FETCH_SIZE) break;
       if ($('course-word-search').value.trim()) render();
     }
     fillLessons();
@@ -149,12 +161,15 @@ async function load() {
 
 mountWorkspace('course-words');
 $('word-course').addEventListener('change', load);
-$('word-lesson').addEventListener('change', render);
-$('course-word-search').addEventListener('input', render);
+const resetPage = () => { pageIndex = 0; render(); };
+$('word-lesson').addEventListener('change', resetPage);
+$('course-word-search').addEventListener('input', resetPage);
+$('course-word-prev').addEventListener('click', () => { pageIndex = Math.max(0, pageIndex - 1); render(); });
+$('course-word-next').addEventListener('click', () => { pageIndex++; render(); });
 $('course-word-clear').addEventListener('click', () => {
   const input = $('course-word-search');
   input.value = '';
-  render();
+  resetPage();
   input.focus();
 });
 $('course-words-retry').addEventListener('click', load);
