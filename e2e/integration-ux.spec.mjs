@@ -177,7 +177,7 @@ test('landing interactive showcase works across tabs and EN/UK switch', async ({
 
   await page.locator('button[data-lang="uk"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
-  await expect(page.locator('#showcase-title')).toHaveText('Оцініть Fleng ще до реєстрації');
-  await expect(page.locator('#tab-demo-exercises')).toHaveText('Вправи з перевіркою');
+  await expect(page.locator('#showcase-title')).toHaveText('Усередині Fleng');
+  await expect(page.locator('#tab-demo-exercises')).toHaveText('Вправи');
   expect(errors).toEqual([]);
 });

@@ -208,12 +208,6 @@ function syncSignedInLinks(user) {
   swapPair('hero-actions');
   swapPair('closing-cta-actions');
   swapPair('footer-account-links');
-
-  for (const cta of document.querySelectorAll('.showcase-info a.btn')) {
-    cta.href = '/dashboard.html';
-    cta.dataset.i18n = 'home.dashboardCta';
-    cta.textContent = t('home.dashboardCta');
-  }
 }
 
 initTabs();
