@@ -1,6 +1,4 @@
-// Lets `npx playwright test` work from the repository root. The real configuration (baseURL,
-// isolated backend with a throwaway SQLite database, webServer) lives in e2e/playwright.config.mjs;
-// paths are re-anchored here because Playwright resolves them against the config file's folder.
+// Root entry for `npx playwright test`; the real config is e2e/playwright.config.mjs.
 import { fileURLToPath } from 'node:url';
 import base from './e2e/playwright.config.mjs';
 

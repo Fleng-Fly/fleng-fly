@@ -1,10 +1,5 @@
-// Starts the real Fleng backend (FastAPI, serving the static frontend) for browser E2E tests.
-//
-// - Database: a brand-new SQLite file in a private temp directory. It is migrated and seeded with
-//   the normal `app.db.prepare` step, so the catalog is the one the real app publishes.
-// - Isolation: only this process's environment is overridden; no .env value, production service or
-//   existing database file is used. AI and password-reset email are disabled.
-// - Cleanup: the temp directory is removed when the server stops (SIGTERM/SIGINT/exit).
+// Real backend for E2E tests on a fresh, seeded temp SQLite file; .env, AI and email are
+// ignored, and the temp directory is removed on exit.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -1,6 +1,4 @@
-// Learning Experience 2.0 in a real browser against the real backend (see e2e/server.mjs):
-// session restoration, task instructions, "I don't understand" and the personal dictionary.
-// No API response is mocked; lesson answers are learned from the server's own grading results.
+// Session restore, task instructions, "I don't understand" and My Words against the real backend.
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 

@@ -1,6 +1,4 @@
-// Core student journey in a real browser against the real backend and a temporary SQLite file.
-// See docs/qa/e2e.md. Every test registers its own learner, so tests are independent of each
-// other and of execution order. Nothing here mocks or intercepts an API response.
+// Core student journey against the real backend (docs/qa/e2e.md); no mocks, one learner per test.
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
