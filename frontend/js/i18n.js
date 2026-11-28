@@ -1,18 +1,5 @@
-/**
- * Minimal EN/UK interface i18n for the static, build-free frontend.
- *
- * - One HTML file per page; static text is marked with `data-i18n*` attributes
- *   and dynamic text goes through `t()` / `tn()`.
- * - Translations are plain strings assigned with `textContent` / `setAttribute`,
- *   never `innerHTML`, so dictionary text and parameters cannot inject markup.
- * - English is the fallback for any missing Ukrainian key (and for unknown keys
- *   the key itself is returned so gaps are visible, not blank).
- * - English *lesson content* is never translated here: only the interface.
- *
- * Language choice: explicit choice (localStorage) > account `preferredLanguage`
- * > browser language > English. A choice made while signed out is pushed to the
- * account on the next sign-in; otherwise the account preference wins.
- */
+// EN/UK interface strings via `data-i18n*` attributes and `t()`/`tn()`; text is set with
+// textContent, never innerHTML. Language: local choice > account > browser > English.
 import en from './i18n/en.js';
 import uk from './i18n/uk.js';
 import { updateCurrentUser } from './api.js';

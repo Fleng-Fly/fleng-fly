@@ -1,15 +1,5 @@
-/**
- * Centralised API client: all HTTP concerns live here and page scripts only
- * call these functions.
- *
- * Auth model:
- * - The access token lives in a module variable (memory only), never in
- *   localStorage/sessionStorage.
- * - The refresh token is an HttpOnly cookie the browser sends automatically
- *   (`credentials: 'include'`).
- * - On a 401 the client attempts one refresh and retries the request once;
- *   concurrent refreshes are de-duplicated.
- */
+// The only HTTP client. Access token stays in memory; the refresh token is an HttpOnly
+// cookie. A 401 triggers one shared refresh and a single retry.
 
 /** Same origin as the page: the backend serves this static frontend. */
 export const API_BASE = '/api/v1';

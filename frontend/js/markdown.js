@@ -1,7 +1,4 @@
-/** Restricted Markdown rendered as allowlisted DOM, never HTML parsing.
- * Sanitization is by construction: text nodes, fixed element names/attributes,
- * and URL protocol validation. Images/raw HTML/custom attributes are unsupported.
- */
+// Restricted Markdown built as allowlisted DOM (no HTML parsing, no images or raw HTML).
 export function safeMarkdownURL(value) {
   if (!value || /[\u0000-\u0020\u007f\\]/.test(value)) return null;
   if (value.startsWith('//')) return null;
