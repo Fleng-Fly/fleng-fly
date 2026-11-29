@@ -159,7 +159,7 @@ function renderCurrentCourse(progressResult) {
   if (!current) {
     message(target, t('dashboard.noCourse'), t('dashboard.noCourseHint'));
     const link = el('a', 'dashboard-cta dashboard-cta-small', t('dashboard.browse'));
-    link.href = '/courses.html';
+    link.href = '/courses';
     target.append(link);
     return;
   }
@@ -191,7 +191,7 @@ function renderCurrentCourse(progressResult) {
     'dashboard-cta dashboard-cta-small',
     percent === 100 ? t('catalog.reviewCourse') : t('catalog.continueCourse'),
   );
-  action.href = `/course.html?slug=${encodeURIComponent(current.slug)}`;
+  action.href = `/course?slug=${encodeURIComponent(current.slug)}`;
   foot.append(action);
   target.append(head, track, foot);
   animateFill(fill, 'width', `${percent}%`);
@@ -211,7 +211,7 @@ async function loadDashboardData() {
       (result) => result.status === 'rejected' && result.reason?.status === 401,
     )
   ) {
-    window.location.replace('/login.html');
+    window.location.replace('/login');
     return;
   }
   renderProgress(progress, streak, words);

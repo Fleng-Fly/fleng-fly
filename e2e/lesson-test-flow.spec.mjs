@@ -15,17 +15,17 @@ const skip = (page) => card(page).getByRole('button', { name: 'Skip', exact: tru
 const metric = (page, name) => page.locator(`[data-metric="${name}"] dd`);
 
 async function register(page) {
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.locator('#displayName').fill('Lesson flow learner');
   await page.locator('#email').fill(`flow-${randomUUID()}@example.com`);
   await page.locator('#password').fill('lesson-flow-test-password');
   await page.locator('#submit-button').click();
-  await expect(page).toHaveURL(/dashboard\.html$/);
+  await expect(page).toHaveURL(/dashboard$/);
   await expect(page.locator('#dashboard-level')).toContainText('XP');
 }
 
 async function open(page, slug = PRACTICE) {
-  await page.goto(`/lesson.html?slug=${slug}&tab=practice`);
+  await page.goto(`/lesson?slug=${slug}&tab=practice`);
   await question(page, 1);
 }
 

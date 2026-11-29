@@ -18,3 +18,28 @@ export function restoreReading(reading, raw) {
   const best = Number.isInteger(raw?.best) && raw.best >= 0 && raw.best <= reading.questions.length ? raw.best : null;
   return { answers, finished, best: finished ? Math.max(best ?? 0, gradeReading(reading, answers).score) : best };
 }
+
+// Reader helpers. Reading time is an estimate at a learner pace, not a measured value.
+export const READING_WPM = 130;
+export const TEXT_SIZES = [90, 100, 112, 125, 140];
+export const DEFAULT_TEXT_SIZE = 100;
+export function wordCount(reading) {
+  return reading.paragraphs.join(' ').trim().split(/\s+/).length;
+}
+export function readingMinutes(reading) {
+  return Math.max(1, Math.round(wordCount(reading) / READING_WPM));
+}
+export function restoreTextSize(raw) {
+  const value = Number(raw);
+  return TEXT_SIZES.includes(value) ? value : DEFAULT_TEXT_SIZE;
+}
+export function stepTextSize(size, direction) {
+  const index = TEXT_SIZES.indexOf(restoreTextSize(size)) + direction;
+  return TEXT_SIZES[Math.min(TEXT_SIZES.length - 1, Math.max(0, index))];
+}
+// Share of the passage that has scrolled into view: 0 before its top enters the viewport,
+// 1 once its bottom edge is visible.
+export function readingProgress(top, height, viewport) {
+  if (!(height > 0)) return 1;
+  return Math.min(1, Math.max(0, (viewport - top) / height));
+}

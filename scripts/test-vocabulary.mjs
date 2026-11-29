@@ -36,7 +36,7 @@ async function page({ words = [makeWord()], mode = '', level = '', courseWords =
   const filters = ['all', 'learning', 'learned', 'due'].map((filter) => { const n = new Element('button'); n.dataset.filter = filter; return n; });
   const node = (id) => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
   const query = mode ? '?' + new URLSearchParams({ mode, ...(level ? { level } : {}) }) : '';
-  const location = { href: `http://localhost/vocabulary.html${query}`, search: query };
+  const location = { href: `http://localhost/vocabulary${query}`, search: query };
   const document = {
     getElementById: node, createElement: (tag) => new Element(tag),
     createElementNS: (ns, tag) => { const n = new Element(tag); n.namespaceURI = ns; return n; },
@@ -100,7 +100,7 @@ test('level tests use course words, resume locally and leave personal reviews un
   const app = await page(options);
   assert.deepEqual(app.levelRequests, ['A1']);
   assert.equal(app.node('personal-words-heading').hidden, true);
-  assert.equal(app.node('level-test-course').href, '/course.html?slug=fleng-vocabulary-a1');
+  assert.equal(app.node('level-test-course').href, '/course?slug=fleng-vocabulary-a1');
   assert.deepEqual(app.session().queue, ['course']);
   await app.click(app.byText('word-practice', 'Reveal'));
   await app.click(app.byText('word-practice', 'I need practice'));

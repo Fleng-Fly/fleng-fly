@@ -93,12 +93,12 @@ and the client must re-authenticate (`401 REFRESH_TOKEN_REUSED`).
 - `apiFetch` attaches `Authorization: Bearer`; on `401` it attempts **one**
   refresh and retries the request once, de-duplicating concurrent refreshes.
 - Entry pages (landing, login, register) call `redirectIfSignedIn()`: a restored session
-  goes straight to `/dashboard.html`. A non-secret `fleng.session.hint` flag in
+  goes straight to `/dashboard`. A non-secret `fleng.session.hint` flag in
   `localStorage` (set when a token is obtained, cleared when the session ends) lets
   `i18n-boot.js` hide these pages while the session is restored, so there is no login flash.
   The hint is not a credential. The Fleng logo links to the dashboard when signed in.
 - `js/session.js` resolves the session on load (`loadSession`); protected pages
-  call `requireSession()`, which redirects to `/login.html` when unauthenticated.
+  call `requireSession()`, which redirects to `/login` when unauthenticated.
 - The static frontend is served by the backend on the same origin, so the
   refresh cookie is first-party and no CORS is involved.
 
@@ -123,8 +123,8 @@ Google token.
 | `GOOGLE_REDIRECT_URI` | Exact callback, e.g. `https://your-domain/api/v1/auth/google/callback` |
 
 Endpoints: `GET /auth/providers` (`{google: bool}`), `GET /auth/google/start?page=login|register`
-(302 to Google), `GET /auth/google/callback` (302 to `/dashboard.html`, or to
-`/login.html?error=google_*`), and for the signed-in account `GET /auth/identities` and
+(302 to Google), `GET /auth/google/callback` (302 to `/dashboard`, or to
+`/login?error=google_*`), and for the signed-in account `GET /auth/identities` and
 `POST /auth/google/link` (see *Connecting Google to an existing account*).
 
 Flow and checks:
@@ -137,7 +137,7 @@ Flow and checks:
    ID, `exp`, `nonce`, and `email_verified is True`. Anything else is refused.
 3. Account resolution (`service.sign_in_with_google`):
    - known Google `sub` (table `oauth_identities`) → that user, even if the email changed;
-   - else a user with the same email → **refused** (`/login.html?error=google_link_required`).
+   - else a user with the same email → **refused** (`/login?error=google_link_required`).
      Fleng does not verify emails at sign-up, so a matching address proves nothing about who
      registered that account. Nothing is linked, no session is issued and the account's
      password and sessions are left untouched;
@@ -156,11 +156,11 @@ An existing password account is linked only from inside the account, with proof 
 2. Google redirects back to the same callback. In link mode the callback validates state,
    nonce, PKCE and the ID token exactly as for sign-in, then attaches the identity to the
    account named in the state cookie. It does not sign anyone in and issues no session.
-3. Refusals (redirect to `/settings.html?googleError=<code>`, nothing is changed):
+3. Refusals (redirect to `/settings?googleError=<code>`, nothing is changed):
    `google_email_mismatch` (the verified Google email must equal the account email, so a
    pre-registered account can never be tied to somebody else's Google identity),
    `google_already_linked` (the account already has a Google identity, or this Google `sub`
-   belongs to another account). A success redirects to `/settings.html?google=linked`.
+   belongs to another account). A success redirects to `/settings?google=linked`.
 
 The database enforces one identity per `(provider, subject)` and one per `(user, provider)`,
 so concurrent attempts cannot create duplicates. No password is ever reset by linking. There is
@@ -291,7 +291,7 @@ and cache cleanup, no fetch interception and failure tolerance.
 ## Fleng 1.0 stability follow-up — 2026-11-16
 
 The Login page now includes a password-reset request form. The response remains
-account-enumeration safe. `/reset-password.html` accepts existing emailed token
+account-enumeration safe. `/reset-password` accepts existing emailed token
 links, removes the token from the displayed URL before API work, keeps it only in
 memory and submits the new password to the existing confirmation API. Missing,
 expired and already-used links offer a new request through Login. Network/rate

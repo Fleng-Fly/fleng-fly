@@ -118,7 +118,7 @@ def test_fresh_production_sqlite_auth_dashboard_and_restart(tmp_path):
         saved_refresh = client.cookies.get("fleng_refresh")
         assert saved_refresh != refresh
         auth = {"Authorization": f"Bearer {response.json()['accessToken']}"}
-        assert client.get("/dashboard.html").status_code == 200
+        assert client.get("/dashboard").status_code == 200
         for level in ("a0", "a1", "a2", "b1", "b2"):
             workshop = client.get(f"/api/v1/courses/fleng-vocabulary-{level}").json()
             assert workshop["level"] == level.upper()

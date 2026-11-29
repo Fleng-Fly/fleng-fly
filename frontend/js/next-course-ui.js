@@ -29,7 +29,7 @@ export function nextCourseCard(result, className) {
     const box = el('aside', className);
     box.setAttribute('aria-label', t('catalog.nextCourse'));
     const link = el('a', 'catalog-button dashboard-cta dashboard-cta-small', t('catalog.startNext'));
-    link.href = `/course.html?slug=${encodeURIComponent(course.slug)}`;
+    link.href = `/course?slug=${encodeURIComponent(course.slug)}`;
     const head = el('div', 'next-course-head');
     head.append(el('span', 'course-level catalog-badge', course.level), el('h3', undefined, course.title));
     box.append(

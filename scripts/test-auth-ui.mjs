@@ -22,7 +22,7 @@ class Element {
 async function page(name, api = {}, search = '?token=private-reset-secret', session = {}) {
   const nodes = new Map();
   const node = (id) => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
-  const location = { search, pathname: `/${name}.html`, href: 'unchanged' };
+  const location = { search, pathname: `/${name}`, href: 'unchanged' };
   const urls = [];
   const context = vm.createContext({
     document: { getElementById: node, createElement: (tag) => new Element(tag) },
@@ -51,7 +51,7 @@ test('reset handles missing token, mismatch, retry, success and used token witho
   const missing = await page('reset-password', api, '');
   assert.match(missing.node('reset-status').textContent, /missing/);
   const app = await page('reset-password', api);
-  assert.deepEqual(app.urls, ['/reset-password.html']);
+  assert.deepEqual(app.urls, ['/reset-password']);
   app.node('new-password').value = 'new-password';
   app.node('confirm-password').value = 'different';
   await app.submit('reset-password-form');
@@ -98,7 +98,7 @@ test('header logout failure preserves session and permits retry; success redirec
     setAccessToken: () => { cleared++; },
   });
   await app.module.namespace.mountHeader('home', { displayName: 'Me' });
-  assert.equal(app.node('site-header').children[0].children[0].href, '/dashboard.html');
+  assert.equal(app.node('site-header').children[0].children[0].href, '/dashboard');
   const auth = app.node('site-header').children[0].children[2];
   const button = auth.children.find((n) => n.tag === 'button');
   await button.events.click();
@@ -108,7 +108,7 @@ test('header logout failure preserves session and permits retry; success redirec
   assert.match(auth.children.at(-1).textContent, /confirm logout/);
   failure = false;
   await button.events.click();
-  assert.equal(app.location.href, '/index.html');
+  assert.equal(app.location.href, '/');
   assert.equal(cleared, 1);
 });
 

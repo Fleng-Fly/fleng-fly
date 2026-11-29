@@ -32,7 +32,7 @@ form.addEventListener('submit', async (event) => {
       displayName: form.displayName.value.trim(),
     });
     setAccessToken(result.accessToken);
-    window.location.href = '/dashboard.html';
+    window.location.href = '/dashboard';
   } catch (error) {
     errorBox.textContent = describeApiError(error);
     errorBox.classList.remove('hidden');

@@ -29,7 +29,7 @@ Source: [Settings](../../backend/app/core/config.py). Uppercase field names are 
 | `RESET_TOKEN_MINUTES` | `Field(default=30, ge=1, le=1440)` |
 | `RESET_RATE_PER_HOUR` | `Field(default=5, ge=1)` |
 | `RESET_DELIVERY` | `'disabled'` |
-| `RESET_URL` | `'http://localhost:3001/reset-password.html'` |
+| `RESET_URL` | `'http://localhost:3001/reset-password'` |
 | `SMTP_HOST` | `'localhost'` |
 | `SMTP_PORT` | `Field(default=587, ge=1, le=65535)` |
 | `SMTP_USERNAME` | `''` |
@@ -82,4 +82,4 @@ No additional Settings fields or fallback storage locations were introduced.
 | `GOOGLE_CLIENT_ID` | empty; Google OAuth client ID. Google sign-in needs all three `GOOGLE_*` values |
 | `GOOGLE_CLIENT_SECRET` | empty; server-only secret, never commit or log |
 | `GOOGLE_REDIRECT_URI` | empty; exact callback registered in Google Cloud Console (`https://<domain>/api/v1/auth/google/callback`) |
-| `EMAIL_CHANGE_URL` | `http://localhost:3001/settings.html`; public confirmation page, HTTPS in production |
+| `EMAIL_CHANGE_URL` | `http://localhost:3001/settings`; public confirmation page, HTTPS in production |

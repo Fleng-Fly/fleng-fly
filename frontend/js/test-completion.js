@@ -135,7 +135,7 @@ export function TestCompletionScreen(target, {
   if (retryMistakes) actions.append(action(t('completion.retryMistakes'), retryMistakes, !continueLearning));
   if (tryAgain) actions.append(action(t('common.tryAgain'), tryAgain));
   if (finish) actions.append(action(t('completion.finish'), finish, !continueLearning && !retryMistakes && !backToCourses));
-  if (backToCourses) actions.append(action(t('completion.backToCourses'), '/courses.html', !continueLearning && !retryMistakes));
+  if (backToCourses) actions.append(action(t('completion.backToCourses'), '/courses', !continueLearning && !retryMistakes));
   if (typeof continueLearning === 'string') {
     actions.append(action(t('completion.continue'), continueLearning, true));
   } else if (continueLearning) {

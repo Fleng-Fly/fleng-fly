@@ -67,7 +67,7 @@ const templateHtml = `    <svg class="dashboard-icons" xmlns="http://www.w3.org/
     <div class="dashboard-shell">
       <aside id="dashboard-sidebar" class="dashboard-sidebar" aria-label="Main navigation" data-i18n-attr="aria-label:ws.mainNav">
         <div class="sidebar-top">
-          <a class="dashboard-brand" href="/index.html" aria-label="Fleng home" data-i18n-attr="aria-label:ws.home"
+          <a class="dashboard-brand" href="/" aria-label="Fleng home" data-i18n-attr="aria-label:ws.home"
             ><span class="dashboard-brand-mark" aria-hidden="true">✦</span><span class="brand-detail">FLENG<small>ENGLISH</small></span></a
           >
           <button
@@ -81,26 +81,26 @@ const templateHtml = `    <svg class="dashboard-icons" xmlns="http://www.w3.org/
         </div>
         <p class="sidebar-caption" data-i18n="ws.workspace">WORKSPACE</p>
         <nav class="sidebar-nav" data-i18n-attr="aria-label:ws.sections" aria-label="Sections">
-          <a class="sidebar-link active" href="/dashboard.html" aria-current="page"
+          <a class="sidebar-link active" href="/dashboard" aria-current="page"
             ><svg><use href="#icon-grid" /></svg><span data-i18n="nav.dashboard">Dashboard</span></a
           >
-          <a class="sidebar-link" href="/courses.html"
+          <a class="sidebar-link" href="/courses"
             ><svg><use href="#icon-book" /></svg><span data-i18n="nav.courses">Courses</span></a
           >
-          <a class="sidebar-link" href="/reading.html"
+          <a class="sidebar-link" href="/reading"
             ><svg><use href="#icon-book" /></svg><span data-i18n="reading.heading">Reading</span></a
           >
           <details id="words-navigation" class="sidebar-words">
             <summary class="sidebar-link"><svg><use href="#icon-layers" /></svg><span data-i18n="ws.words">Words</span><span class="words-chevron" aria-hidden="true">⌄</span></summary>
             <nav class="words-submenu" data-i18n-attr="aria-label:ws.wordsSections" aria-label="Words sections">
-              <a class="sidebar-link sidebar-sub-link" data-section="words" href="/vocabulary.html" data-i18n="ws.myWords">My Words</a>
-              <a class="sidebar-link sidebar-sub-link" data-section="course-words" href="/course-words.html" data-i18n="ws.courseWords">Course Words</a>
+              <a class="sidebar-link sidebar-sub-link" data-section="words" href="/vocabulary" data-i18n="ws.myWords">My Words</a>
+              <a class="sidebar-link sidebar-sub-link" data-section="course-words" href="/course-words" data-i18n="ws.courseWords">Course Words</a>
             </nav>
           </details>
-          <a class="sidebar-link" href="/progress.html"><svg><use href="#icon-chart" /></svg><span data-i18n="ws.progress">Progress</span></a>
-          <a class="sidebar-link" href="/leaderboard.html"
+          <a class="sidebar-link" href="/progress"><svg><use href="#icon-chart" /></svg><span data-i18n="ws.progress">Progress</span></a>
+          <a class="sidebar-link" href="/leaderboard"
             ><svg><use href="#icon-trophy" /></svg><span data-i18n="ws.leaderboard">Leaderboard</span></a>
-          <a class="sidebar-link" href="/settings.html"
+          <a class="sidebar-link" href="/settings"
             ><svg><use href="#icon-settings" /></svg><span data-i18n="ws.settings">Settings</span></a
           >
         </nav>
@@ -148,7 +148,7 @@ const templateHtml = `    <svg class="dashboard-icons" xmlns="http://www.w3.org/
                 ><span aria-hidden="true">⌄</span>
               </button>
               <div id="profile-menu" class="profile-menu" aria-hidden="true" inert>
-                <a href="/settings.html"
+                <a href="/settings"
                   ><svg><use href="#icon-settings" /></svg><span data-i18n="ws.accountSettings">Account settings</span></a
                 >
                 <button id="profile-logout" type="button">
@@ -187,9 +187,9 @@ export function setWorkspaceUser(user) {
 export function markWorkspaceNavigation(content, active) {
   for (const link of content.querySelectorAll('.sidebar-link[href]')) {
     const destination = {
-      dashboard: '/dashboard.html', leaderboard: '/leaderboard.html',
-      settings: '/settings.html', lessons: '/courses.html', courses: '/courses.html', progress: '/progress.html', placement: '/courses.html',
-      reading: '/reading.html', words: '/vocabulary.html', practice: '/vocabulary.html', 'course-words': '/course-words.html',
+      dashboard: '/dashboard', leaderboard: '/leaderboard',
+      settings: '/settings', lessons: '/courses', courses: '/courses', progress: '/progress', placement: '/courses',
+      reading: '/reading', words: '/vocabulary', practice: '/vocabulary', 'course-words': '/course-words',
     }[active];
     const selected = link.getAttribute('href') === destination;
     link.classList.toggle('active', selected);
@@ -321,7 +321,7 @@ function bindNavigation() {
     try {
       await logout();
       setAccessToken(null);
-      window.location.assign('/index.html');
+      window.location.assign('/');
     } catch (error) {
       errorBox.textContent = describeApiError(error);
       errorBox.hidden = false;
@@ -364,7 +364,7 @@ async function runSearch(event) {
         matches.push({
           title: course.title,
           label: t('ws.courseLabel', { level: course.level }),
-          href: `/course.html?slug=${encodeURIComponent(course.slug)}`,
+          href: `/course?slug=${encodeURIComponent(course.slug)}`,
         });
       }
       for (const lesson of course.lessons) {
@@ -372,7 +372,7 @@ async function runSearch(event) {
           matches.push({
             title: lesson.title,
             label: t('ws.lessonLabel', { title: course.title }),
-            href: `/lesson.html?slug=${encodeURIComponent(lesson.slug)}`,
+            href: `/lesson?slug=${encodeURIComponent(lesson.slug)}`,
           });
         }
       }

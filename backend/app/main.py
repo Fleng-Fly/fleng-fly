@@ -1,11 +1,14 @@
 import logging
+import os
+import stat
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, HTTPException
+import anyio
+from fastapi import APIRouter, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from starlette.responses import Response
+from starlette.responses import RedirectResponse, Response
 from starlette.types import Scope
 
 from app.api.router import api_router
@@ -25,12 +28,49 @@ _DEFAULT_FRONTEND_DIR = _REPO_ROOT / "frontend"
 
 
 class WebsiteFiles(StaticFiles):
-    """Revalidate stable asset URLs after every website release."""
+    """Serve the static frontend with clean page URLs.
+
+    Pages are the top-level `*.html` files. `/dashboard` serves `dashboard.html`;
+    legacy `/dashboard.html` (and `/index.html`) answer 301 to the clean path with the
+    query string kept (browsers keep the fragment). Assets and nested paths are served
+    unchanged. `netlify.toml` mirrors these rules for the Netlify deployment.
+    Every response is revalidated after each website release.
+    """
 
     async def get_response(self, path: str, scope: Scope) -> Response:
-        response = await super().get_response(path, scope)
+        response = await self._clean_url_response(path, scope)
+        if response is None:
+            response = await super().get_response(path, scope)
         response.headers["Cache-Control"] = "no-cache"
         return response
+
+    async def _clean_url_response(self, path: str, scope: Scope) -> Response | None:
+        # Only single-segment paths can be pages; methods other than GET/HEAD keep the
+        # parent's 405. A trailing slash (`/dashboard/`) is not a page URL.
+        if scope["method"] not in ("GET", "HEAD") or os.sep in path:
+            return None
+        if path.endswith(".html"):
+            if await self._find_page(path) is None:
+                return None
+            stem = path.removesuffix(".html")
+            target = "/" if stem == "index" else f"/{stem}"
+            query = scope.get("query_string", b"").decode("latin-1")
+            return RedirectResponse(
+                f"{target}?{query}" if query else target,
+                status_code=status.HTTP_301_MOVED_PERMANENTLY,
+            )
+        if "." in path or scope["path"].endswith("/") or path == "index":
+            return None
+        found = await self._find_page(f"{path}.html")
+        if found is None:
+            return None
+        return self.file_response(found[0], found[1], scope)
+
+    async def _find_page(self, name: str) -> tuple[str, os.stat_result] | None:
+        full_path, stat_result = await anyio.to_thread.run_sync(self.lookup_path, name)
+        if stat_result is None or not stat.S_ISREG(stat_result.st_mode):
+            return None
+        return full_path, stat_result
 
 
 def _resolve_frontend_dir(configured: str | None) -> Path | None:

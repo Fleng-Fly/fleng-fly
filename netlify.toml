@@ -10,3 +10,194 @@
   to = "https://fleng-fly.onrender.com/api/:splat"
   status = 200
   force = true
+
+# Clean page URLs (mirrors WebsiteFiles in backend/app/main.py; see docs/frontend.md).
+# Keep these lists in sync with the top-level frontend/*.html pages:
+# scripts/test-clean-urls.mjs fails when a page is missing here.
+#
+# 1. Legacy `.html` URLs answer 301 to the clean path. `force` is required because the
+#    .html file exists and would otherwise shadow the rule. The query string is passed
+#    through by Netlify; browsers keep the #fragment.
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/course.html"
+  to = "/course"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/course-words.html"
+  to = "/course-words"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/courses.html"
+  to = "/courses"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dashboard.html"
+  to = "/dashboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/install.html"
+  to = "/install"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/leaderboard.html"
+  to = "/leaderboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/lesson.html"
+  to = "/lesson"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/login.html"
+  to = "/login"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/offline.html"
+  to = "/offline"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/placement-test.html"
+  to = "/placement-test"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/progress.html"
+  to = "/progress"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/reading.html"
+  to = "/reading"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/register.html"
+  to = "/register"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/reset-password.html"
+  to = "/reset-password"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/settings.html"
+  to = "/settings"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/vocabulary.html"
+  to = "/vocabulary"
+  status = 301
+  force = true
+
+# 2. Clean paths serve their page (200 rewrite: the address bar keeps the clean URL).
+
+[[redirects]]
+  from = "/course"
+  to = "/course.html"
+  status = 200
+
+[[redirects]]
+  from = "/course-words"
+  to = "/course-words.html"
+  status = 200
+
+[[redirects]]
+  from = "/courses"
+  to = "/courses.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/install"
+  to = "/install.html"
+  status = 200
+
+[[redirects]]
+  from = "/leaderboard"
+  to = "/leaderboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/lesson"
+  to = "/lesson.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/login.html"
+  status = 200
+
+[[redirects]]
+  from = "/offline"
+  to = "/offline.html"
+  status = 200
+
+[[redirects]]
+  from = "/placement-test"
+  to = "/placement-test.html"
+  status = 200
+
+[[redirects]]
+  from = "/progress"
+  to = "/progress.html"
+  status = 200
+
+[[redirects]]
+  from = "/reading"
+  to = "/reading.html"
+  status = 200
+
+[[redirects]]
+  from = "/register"
+  to = "/register.html"
+  status = 200
+
+[[redirects]]
+  from = "/reset-password"
+  to = "/reset-password.html"
+  status = 200
+
+[[redirects]]
+  from = "/settings"
+  to = "/settings.html"
+  status = 200
+
+[[redirects]]
+  from = "/vocabulary"
+  to = "/vocabulary.html"
+  status = 200

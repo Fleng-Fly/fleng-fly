@@ -1,5 +1,8 @@
 import { READINGS, READING_LEVELS } from './reading-content.js';
-import { gradeReading, restoreReading, PASS_SCORE } from './reading-state.js';
+import {
+  gradeReading, restoreReading, PASS_SCORE, TEXT_SIZES, DEFAULT_TEXT_SIZE,
+  restoreTextSize, stepTextSize, wordCount, readingMinutes, readingProgress,
+} from './reading-state.js';
 import { el } from './layout.js';
 import { t, getLang, applyUserLanguage } from './i18n.js';
 import { requireSession } from './session.js';
@@ -11,6 +14,10 @@ const $ = id => document.getElementById(id);
 const catalog = $('reading-catalog');
 const player = $('reading-player');
 const search = $('reading-search');
+const pageHeading = document.querySelector('.dashboard-page-heading');
+// Per-browser display preference, like the AI chat size (fleng.ai.size.v1).
+const TEXT_SIZE_KEY = 'fleng.reading.textSize.v1';
+let detachReader = null;
 let level = 'All';
 let storageKey = null;
 let progress = Object.create(null);
@@ -63,35 +70,109 @@ function showCatalog() {
     if (state.best !== null) meta.append(el('span', 'catalog-status', t('reading.best', { score: state.best, total: reading.questions.length })));
     card.append(meta, heading(reading));
     if (getLang() === 'uk') card.append(el('p', 'catalog-description', reading.titleUk));
-    const words = reading.paragraphs.join(' ').trim().split(/\s+/).length;
-    card.append(el('p', 'catalog-description', t('reading.details', { words, total: reading.questions.length })));
+    card.append(el('p', 'catalog-description', t('reading.details', { words: wordCount(reading), total: reading.questions.length })));
     const link = el('a', 'catalog-button', state.finished ? t('reading.results') : state.answers.some(x => x !== null) ? t('reading.resume') : t('reading.open'));
-    link.href = `/reading.html?text=${reading.id}`;
+    link.href = `/reading?text=${reading.id}`;
     card.append(link);
     grid.append(card);
   }
 }
+function testLink(label, className) {
+  const link = el('a', className, label);
+  link.href = '#reading-test';
+  return link;
+}
+function textSizeControls(article, onChange) {
+  let size = DEFAULT_TEXT_SIZE;
+  try { size = restoreTextSize(window.localStorage.getItem(TEXT_SIZE_KEY)); } catch { /* Optional preference. */ }
+  const group = el('div', 'reading-size');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', t('reading.textSize'));
+  const control = (label, text, action) => {
+    const node = button(text, () => { if (node.getAttribute('aria-disabled') !== 'true') action(); }, 'reading-size-button');
+    node.dataset.label = label;
+    return node;
+  };
+  const smaller = control('reading.textSmaller', 'A−', () => apply(stepTextSize(size, -1), true));
+  const reset = control('reading.textReset', '', () => apply(DEFAULT_TEXT_SIZE, true));
+  const larger = control('reading.textLarger', 'A+', () => apply(stepTextSize(size, 1), true));
+  // aria-disabled (not disabled) keeps keyboard focus on a button that reaches its limit.
+  function apply(value, persist) {
+    size = value;
+    article.style.setProperty('--reading-scale', String(size / 100));
+    reset.textContent = `${size}%`;
+    for (const node of [smaller, reset, larger]) node.setAttribute('aria-label', t(node.dataset.label, { percent: size }));
+    smaller.setAttribute('aria-disabled', String(size === TEXT_SIZES[0]));
+    larger.setAttribute('aria-disabled', String(size === TEXT_SIZES.at(-1)));
+    reset.setAttribute('aria-disabled', String(size === DEFAULT_TEXT_SIZE));
+    if (persist) {
+      try { window.localStorage.setItem(TEXT_SIZE_KEY, String(size)); } catch { /* Optional preference. */ }
+      onChange();
+    }
+  }
+  apply(size, false);
+  group.append(smaller, reset, larger);
+  return group;
+}
+function readerArticle(reading, state) {
+  const started = state.answers.some(value => value !== null);
+  const action = state.finished ? t('reading.results') : started ? t('reading.resume') : t('reading.startTest');
+  const article = el('article', 'reading-article');
+  article.setAttribute('aria-labelledby', 'reading-title');
+  const header = el('header', 'reading-header');
+  const meta = el('p', 'reading-meta');
+  meta.append(el('span', 'catalog-badge', reading.level),
+    el('span', undefined, `${t('reading.minutes', { count: readingMinutes(reading) })} · ${t('reading.details', { words: wordCount(reading), total: reading.questions.length })}`));
+  const title = el('h1', 'reading-title', reading.title);
+  title.id = 'reading-title';
+  title.lang = 'en';
+  const subtitle = el('p', 'reading-subtitle', reading.titleUk);
+  subtitle.lang = 'uk';
+  const progressBar = el('div', 'reading-progress');
+  progressBar.setAttribute('aria-hidden', 'true');
+  const fill = el('span');
+  progressBar.append(fill);
+  const body = el('div', 'reading-body');
+  body.lang = 'en';
+  for (const text of reading.paragraphs) body.append(el('p', undefined, text));
+  const end = el('div', 'reading-end');
+  const endCopy = el('div');
+  endCopy.append(el('p', 'reading-end-title', t('reading.endTitle')),
+    el('p', 'reading-end-detail', `${t('reading.endDetail', { total: reading.questions.length })} ${t('reading.passRule')}`));
+  end.append(endCopy, testLink(action, 'lesson-button lesson-button-primary'));
+  const controller = new AbortController();
+  let frame = 0;
+  const paint = () => {
+    frame = 0;
+    const rect = body.getBoundingClientRect();
+    fill.style.transform = `scaleX(${readingProgress(rect.top, rect.height, window.innerHeight)})`;
+  };
+  const schedule = () => { if (!frame) frame = window.requestAnimationFrame(paint); };
+  const toolbar = el('div', 'reading-toolbar');
+  toolbar.append(testLink(t('reading.jumpToTest'), 'reading-jump'), textSizeControls(article, schedule));
+  header.append(meta, title, subtitle, toolbar);
+  article.append(header, progressBar, body, end);
+  window.addEventListener('scroll', schedule, { passive: true, signal: controller.signal });
+  window.addEventListener('resize', schedule, { signal: controller.signal });
+  schedule();
+  detachReader = () => { controller.abort(); if (frame) window.cancelAnimationFrame(frame); };
+  return article;
+}
 function showReading(reading) {
+  detachReader?.();
   catalog.hidden = true;
+  pageHeading.hidden = true;
+  player.classList.add('is-reader');
   const state = stateFor(reading);
   player.replaceChildren();
   const back = el('a', 'catalog-back', t('reading.back'));
-  back.href = '/reading.html';
+  back.href = '/reading';
   player.append(back);
   if (storageFailed) player.append(el('p', 'lesson-fine-print', t('reading.storageWarning')));
-  const article = el('article', 'catalog-panel catalog-hero');
-  article.append(el('span', 'catalog-badge', reading.level), heading(reading));
-  if (getLang() === 'uk') article.append(el('p', 'catalog-description', reading.titleUk));
-  const jump = el('a', 'catalog-button', t('reading.test'));
-  jump.href = '#reading-test';
-  article.append(jump);
-  const passage = el('div', 'lesson-question');
-  passage.lang = 'en';
-  for (const text of reading.paragraphs) passage.append(el('p', undefined, text));
-  article.append(passage);
-  player.append(article);
+  player.append(readerArticle(reading, state));
   const section = el('section', 'catalog-lessons');
   section.id = 'reading-test';
+  section.tabIndex = -1;
   section.append(el('h2', undefined, state.finished ? t('reading.results') : t('reading.test')));
   const summary = el('div', 'catalog-panel');
   const status = el('p', 'dashboard-muted');
@@ -179,7 +260,7 @@ function showReading(reading) {
     const next = READINGS[READINGS.indexOf(reading) + 1];
     if (next) {
       const link = el('a', 'lesson-button lesson-button-primary', t('reading.next'));
-      link.href = `/reading.html?text=${next.id}`;
+      link.href = `/reading?text=${next.id}`;
       actions.append(link);
     }
   } else {
@@ -208,6 +289,10 @@ function render() {
   const reading = READINGS.find(item => item.id === id);
   if (reading) showReading(reading);
   else {
+    detachReader?.();
+    detachReader = null;
+    pageHeading.hidden = false;
+    player.classList.remove('is-reader');
     player.replaceChildren();
     catalog.hidden = false;
     if (id) catalogMessage(player, t('reading.notFound'), t('reading.emptyDetail'));

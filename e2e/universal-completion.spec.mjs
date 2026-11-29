@@ -13,14 +13,14 @@ for (const [index, course] of courses.entries()) {
   test(`${course.level} uses the shared result for ${lesson.slug}`, async ({ page }) => {
     await page.setViewportSize(index % 2 ? { width: 360, height: 780 } : { width: 1280, height: 850 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/register.html');
+    await page.goto('/register');
     await page.locator('#displayName').fill('Universal completion learner');
     await page.locator('#email').fill(`completion-${randomUUID()}@example.com`);
     await page.locator('#password').fill('completion-test-password');
     await page.locator('#submit-button').click();
-    await expect(page).toHaveURL(/dashboard\.html$/);
+    await expect(page).toHaveURL(/dashboard$/);
 
-    await page.goto(`/lesson.html?slug=${lesson.slug}&tab=practice`);
+    await page.goto(`/lesson?slug=${lesson.slug}&tab=practice`);
     await expect(page.locator('.lesson-question')).toBeVisible();
     await expect(page.locator('.test-completion')).toHaveCount(0);
     const fixture = {
@@ -78,11 +78,11 @@ for (const [index, course] of courses.entries()) {
       (await import('/js/api.js')).getLessonProgress(slug), lesson.slug);
     const saved = await readProgress();
     expect(saved.xpEarned).toBeGreaterThan(0);
-    await page.goto(`/course.html?slug=${course.slug}`);
+    await page.goto(`/course?slug=${course.slug}`);
     await page.getByRole('link', { name: `View Results: ${lesson.title}` }).click();
     await expect(result.getByRole('heading', { level: 2 })).toBeFocused();
     expect(await readProgress()).toEqual(saved);
     await result.getByRole('link', { name: 'Back to Courses' }).click();
-    await expect(page).toHaveURL(/courses\.html$/);
+    await expect(page).toHaveURL(/courses$/);
   });
 }

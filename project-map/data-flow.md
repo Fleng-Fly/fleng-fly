@@ -43,11 +43,11 @@ Reuse of a revoked refresh token
 ## Flow 3 — Authenticated profile & progress (implemented)
 
 ```
-/dashboard.html loads → js/dashboard.js main()
+/dashboard loads → js/dashboard.js main()
   → requireSession({ throwOnUnavailable: true }): js/session.js
   → GET /api/v1/users/me (Authorization: Bearer)
       → on 401, api.js refreshes once from the HttpOnly cookie and retries
-      → no session → redirect to /login.html
+      → no session → redirect to /login
   → get_current_user verifies the JWT → loads User + Profile
   → 200 { id, email, displayName, level, xp, createdAt }
   → GET /api/v1/progress/me, /streaks/me, /vocabulary/stats
@@ -210,9 +210,9 @@ privacy-limited response → top cards/table/own position. No writes or XP award
 
 Shared session guard → workspace chrome → `GET /courses` + `GET /progress/me`
 → local title/description query AND CEFR filter → course card action
-→ `/course.html?slug=...` → `GET /courses/{slug}` + `GET /progress/me`
+→ `/course?slug=...` → `GET /courses/{slug}` + `GET /progress/me`
 → `GET /lessons/{slug}/progress` for each published lesson → status/action
-→ `/lesson.html?slug=...`. Only the existing lesson player starts/submits lessons.
+→ `/lesson?slug=...`. Only the existing lesson player starts/submits lessons.
 Its lesson response provides `courseSlug` for returning to the correct details
 page → Back to Courses. Page navigation/history restoration/tab return rereads
 server progress; no second storage or XP writes on course pages. Failed reads
@@ -363,10 +363,10 @@ server-owned. No auth, grading, XP or database change.
 - **Google sign-in:** browser → `GET /auth/google/start` (signed state cookie) → Google →
   `GET /auth/google/callback` → code exchange + ID-token checks → user by `sub`, else a new
   user; an existing email is refused (`google_link_required`) → refresh cookie →
-  `/dashboard.html` → access token via `/auth/refresh`.
+  `/dashboard` → access token via `/auth/refresh`.
 - **Connect Google:** Settings → `POST /auth/google/link` (password re-entry, account-bound
   state cookie) → Google → same callback in link mode → identity attached (email must match)
-  → `/settings.html?google=linked`. No session is issued and no password changes.
+  → `/settings?google=linked`. No session is issued and no password changes.
 - **Lesson words:** last exercise completed → `exercises.submit_answer` marks the lesson
   completed and, in the same transaction, `vocabulary.collect_lesson_words` copies the
   lesson's `course_vocabulary_items` into `vocabulary_items` (insert-or-ignore per word).

@@ -15,21 +15,21 @@ async def test_index_is_served(client: AsyncClient) -> None:
 
 
 async def test_login_page_is_served(client: AsyncClient) -> None:
-    response = await client.get("/login.html")
+    response = await client.get("/login")
     assert response.status_code == 200
     assert "login-form" in response.text
 
 
 async def test_app_pages_are_served(client: AsyncClient) -> None:
     for path in (
-        "/dashboard.html",
-        "/leaderboard.html",
-        "/settings.html",
-        "/courses.html",
-        "/course.html",
-        "/lesson.html",
-        "/vocabulary.html",
-        "/reset-password.html",
+        "/dashboard",
+        "/leaderboard",
+        "/settings",
+        "/courses",
+        "/course",
+        "/lesson",
+        "/vocabulary",
+        "/reset-password",
     ):
         response = await client.get(path)
         assert response.status_code == 200, path
@@ -42,7 +42,7 @@ async def test_static_javascript_is_served(client: AsyncClient) -> None:
 
 
 async def test_dashboard_shell_assets_are_served(client: AsyncClient) -> None:
-    page = await client.get("/dashboard.html")
+    page = await client.get("/dashboard")
     styles = await client.get("/css/dashboard.css")
     script = await client.get("/js/dashboard.js")
     workspace = await client.get("/js/workspace.js")
@@ -54,7 +54,7 @@ async def test_dashboard_shell_assets_are_served(client: AsyncClient) -> None:
 
 
 async def test_lesson_player_assets_are_served(client: AsyncClient) -> None:
-    page = await client.get("/lesson.html")
+    page = await client.get("/lesson")
     styles = await client.get("/css/lesson.css")
     script = await client.get("/js/lesson.js")
     assert page.status_code == styles.status_code == script.status_code == 200
@@ -82,7 +82,7 @@ async def test_reading_practice_serves_static_files_and_keeps_old_api_retired(
     client: AsyncClient,
 ) -> None:
     for path in (
-        "/reading.html",
+        "/reading",
         "/js/reading.js",
         "/js/reading-content.js",
         "/js/reading-state.js",
@@ -96,7 +96,7 @@ async def test_reading_practice_serves_static_files_and_keeps_old_api_retired(
     ):
         assert (await client.get(path)).status_code == 404, path
     workspace = await client.get("/js/workspace.js")
-    assert "/reading.html" in workspace.text
+    assert 'href="/reading"' in workspace.text
 
 
 async def test_unknown_api_path_keeps_the_error_envelope(client: AsyncClient) -> None:

@@ -25,7 +25,7 @@ streak, XP, notifications and profile menu.
 
 ### Dashboard `/dashboard`
 
-Current `/dashboard.html` implementation follows the supplied Dashboard
+Current `/dashboard` implementation follows the supplied Dashboard
 description and palette: compact sidebar, catalog search, welcome card, quick
 access, progress ring and current course. Exact Figma geometry and imagery are
 not verified because the file/screenshots were inaccessible in this run.
@@ -47,7 +47,7 @@ not verified because the file/screenshots were inaccessible in this run.
 - Feedback states (correct/incorrect) inline.
 - Completion screen: score, XP gained, streak update, next lesson.
 
-Current `/lesson.html?slug=...` implementation uses the Dashboard sidebar and
+Current `/lesson?slug=...` implementation uses the Dashboard sidebar and
 header, a data-driven lesson hero, Theory/Practice/Test/Vocabulary tabs, a
 question card and a right-column current-test preview. “Use template” enters
 Test; custom template creation is unavailable. Completion is a status banner

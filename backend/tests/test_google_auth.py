@@ -83,7 +83,7 @@ async def test_providers_reports_configuration(client: AsyncClient) -> None:
 async def test_start_when_not_configured_redirects_with_error(client: AsyncClient) -> None:
     response = await client.get(START, follow_redirects=False)
     assert response.status_code == 302
-    assert response.headers["location"] == "/login.html?error=google_unavailable"
+    assert response.headers["location"] == "/login?error=google_unavailable"
 
 
 async def test_start_builds_pkce_request_and_state_cookie(
@@ -109,7 +109,7 @@ async def test_new_google_user_is_created_and_signed_in(
     state = await begin(client)
     response = await finish(client, state)
     assert response.status_code == 302
-    assert response.headers["location"] == "/dashboard.html"
+    assert response.headers["location"] == "/dashboard"
     assert client.cookies.get(COOKIE)
     # The session is restored through the ordinary refresh mechanism.
     refreshed = await client.post("/api/v1/auth/refresh")
@@ -174,7 +174,7 @@ async def test_google_sign_in_never_takes_over_an_existing_password_account(
 
     response = await finish(client, await begin(client))
 
-    assert response.headers["location"] == "/login.html?error=google_link_required"
+    assert response.headers["location"] == "/login?error=google_link_required"
     assert client.cookies.get(COOKIE) is None  # no session was issued
     assert await count(db_session, User) == 1
     assert await count(db_session, OAuthIdentity) == 0
@@ -203,7 +203,7 @@ async def test_signed_in_owner_links_google_after_password_reauthentication(
     tokens_before = await count(db_session, RefreshToken)
     done = await finish(client, query["state"][0])
 
-    assert done.headers["location"] == "/settings.html?google=linked"
+    assert done.headers["location"] == "/settings?google=linked"
     assert client.cookies.get(COOKIE) is None  # linking is not a sign-in
     assert await count(db_session, RefreshToken) == tokens_before
     assert await count(db_session, User) == 1
@@ -218,7 +218,7 @@ async def test_signed_in_owner_links_google_after_password_reauthentication(
     assert ok.status_code == 200
     client.cookies.clear()
     signed = await finish(client, await begin(client))
-    assert signed.headers["location"] == "/dashboard.html"
+    assert signed.headers["location"] == "/dashboard"
     assert await count(db_session, User) == 1
 
 
@@ -230,7 +230,7 @@ async def test_link_matches_email_case_insensitively(
     started = await client.post(LINK, json={"password": PASSWORD}, headers=bearer(token))
     state = parse_qs(urlsplit(started.json()["url"]).query)["state"][0]
     done = await finish(client, state)
-    assert done.headers["location"] == "/settings.html?google=linked"
+    assert done.headers["location"] == "/settings?google=linked"
 
 
 async def test_link_requires_authentication_and_the_current_password(
@@ -284,7 +284,7 @@ async def test_link_refuses_a_google_account_with_a_different_email(
     started = await client.post(LINK, json={"password": PASSWORD}, headers=bearer(token))
     state = parse_qs(urlsplit(started.json()["url"]).query)["state"][0]
     done = await finish(client, state)
-    assert done.headers["location"] == "/settings.html?googleError=google_email_mismatch"
+    assert done.headers["location"] == "/settings?googleError=google_email_mismatch"
     assert await count(db_session, OAuthIdentity) == 0
 
 
@@ -298,7 +298,7 @@ async def test_link_refuses_a_google_account_owned_by_another_user(
     started = await client.post(LINK, json={"password": PASSWORD}, headers=bearer(token))
     state = parse_qs(urlsplit(started.json()["url"]).query)["state"][0]
     done = await finish(client, state)
-    assert done.headers["location"] == "/settings.html?googleError=google_already_linked"
+    assert done.headers["location"] == "/settings?googleError=google_already_linked"
     assert await count(db_session, OAuthIdentity) == 1
 
 
@@ -321,7 +321,7 @@ async def test_preregistered_account_cannot_be_tied_to_the_attackers_google(
     # The victim signs in with Google first: refused, nothing merged.
     fake.profile = GoogleProfile(subject="victim-sub", email="victim@example.com", name="V")
     refused = await finish(client, await begin(client))
-    assert refused.headers["location"] == "/login.html?error=google_link_required"
+    assert refused.headers["location"] == "/login?error=google_link_required"
     # The attacker tries to attach their own Google account to it: refused (email differs).
     fake.profile = GoogleProfile(subject="evil-sub", email="evil@example.com", name="E")
     started = await client.post(LINK, json={"password": PASSWORD}, headers=bearer(attacker_token))
@@ -340,7 +340,7 @@ async def test_link_state_cannot_be_replayed_or_reused_for_sign_in(
     await finish(client, state)
     # The state cookie was consumed; replaying the callback fails and links nothing more.
     replay = await finish(client, state)
-    assert replay.headers["location"].startswith("/login.html?error=google_state")
+    assert replay.headers["location"].startswith("/login?error=google_state")
     assert await count(db_session, OAuthIdentity) == 1
 
 
@@ -351,7 +351,7 @@ async def test_other_google_account_with_same_email_is_not_merged(
     client.cookies.clear()
     fake.profile = GoogleProfile(subject="sub-2", email="ada@example.com", name="Other")
     response = await finish(client, await begin(client))
-    assert response.headers["location"].startswith("/login.html?error=")
+    assert response.headers["location"].startswith("/login?error=")
     assert await db_session.scalar(select(func.count()).select_from(OAuthIdentity)) == 1
 
 
@@ -359,10 +359,10 @@ async def test_missing_or_wrong_state_is_rejected(client: AsyncClient, fake: Fak
     no_cookie = await client.get(
         CALLBACK, params={"code": "c", "state": "x"}, follow_redirects=False
     )
-    assert no_cookie.headers["location"] == "/login.html?error=google_state"
+    assert no_cookie.headers["location"] == "/login?error=google_state"
     await begin(client)
     wrong = await finish(client, "not-the-state")
-    assert wrong.headers["location"] == "/login.html?error=google_state"
+    assert wrong.headers["location"] == "/login?error=google_state"
     assert fake.codes == []
     assert not client.cookies.get(COOKIE)
 
@@ -381,14 +381,14 @@ async def test_state_cookie_cannot_be_forged(client: AsyncClient, fake: FakeGoog
     )
     client.cookies.set(google.STATE_COOKIE, forged, path="/api/v1/auth/google")
     response = await finish(client, "s")
-    assert response.headers["location"] == "/login.html?error=google_state"
+    assert response.headers["location"] == "/login?error=google_state"
 
 
 async def test_state_is_single_use(client: AsyncClient, fake: FakeGoogle) -> None:
     state = await begin(client)
-    assert (await finish(client, state)).headers["location"] == "/dashboard.html"
+    assert (await finish(client, state)).headers["location"] == "/dashboard"
     replay = await finish(client, state)
-    assert replay.headers["location"] == "/login.html?error=google_state"
+    assert replay.headers["location"] == "/login?error=google_state"
 
 
 async def test_denied_consent_and_provider_failures_redirect_to_page(
@@ -398,10 +398,10 @@ async def test_denied_consent_and_provider_failures_redirect_to_page(
     denied = await client.get(
         CALLBACK, params={"error": "access_denied", "state": state}, follow_redirects=False
     )
-    assert denied.headers["location"] == "/register.html?error=google_denied"
+    assert denied.headers["location"] == "/register?error=google_denied"
     fake.fail = "google_unavailable"
     failed = await finish(client, await begin(client))
-    assert failed.headers["location"] == "/login.html?error=google_unavailable"
+    assert failed.headers["location"] == "/login?error=google_unavailable"
 
 
 # ── ID-token validation ───────────────────────────────────────────────────

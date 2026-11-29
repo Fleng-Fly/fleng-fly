@@ -171,7 +171,7 @@ async function page(name, options = {}) {
     'session.js': {
       requireSession: async () => {
         if (options.unauthorized) {
-          window.location.replace('/login.html');
+          window.location.replace('/login');
           return null;
         }
         return options.user ?? { displayName: 'Learner', xp: 0, timezone: null };
@@ -270,7 +270,7 @@ test('catalog Start/Continue/Review and completion use API counts; return refres
   assert.match(p.get('courses-body').textContent, /3 of 3 lessons completed/);
   assert.equal(
     p.get('courses-body').querySelectorAll('a')[0].href,
-    '/course.html?slug=foundations',
+    '/course?slug=foundations',
   );
 });
 
@@ -283,7 +283,7 @@ test('finished course offers the next main-line course; unfinished shows none', 
   const p = await page('course', { ...options, progress: done });
   assert.match(p.get('course-body').textContent, /Course completed/);
   assert.match(p.get('course-body').textContent, /Everyday Conversations/);
-  assert.ok(p.get('course-body').querySelectorAll('a').some((a) => a.href === '/course.html?slug=fleng-b1'));
+  assert.ok(p.get('course-body').querySelectorAll('a').some((a) => a.href === '/course?slug=fleng-b1'));
   const open = await page('course', options);
   assert.doesNotMatch(open.get('course-body').textContent, /Course completed/);
   // A finished demo/side course never produces a "next course" banner.
@@ -313,11 +313,11 @@ test('course details show three real statuses and lesson routes', async () => {
   assert.deepEqual(
     body.querySelectorAll('a').map((link) => link.href),
     [
-      '/courses.html',
-      '/lesson.html?slug=lesson-0&view=results',
-      '/lesson.html?slug=lesson-0',
-      '/lesson.html?slug=lesson-1',
-      '/lesson.html?slug=lesson-2',
+      '/courses',
+      '/lesson?slug=lesson-0&view=results',
+      '/lesson?slug=lesson-0',
+      '/lesson?slug=lesson-1',
+      '/lesson?slug=lesson-2',
     ],
   );
   assert.equal(body.attributes['aria-busy'], 'false');
@@ -334,16 +334,16 @@ test('a vocabulary workshop links to the test for its level', async () => {
   const workshop = { ...catalog[0], slug: 'fleng-vocabulary-a1' };
   const p = await page('course', { catalog: [workshop], search: '?slug=fleng-vocabulary-a1' });
   const links = p.get('course-body').querySelectorAll('a');
-  assert.ok(links.some((link) => link.href === '/vocabulary.html?mode=mixed&level=A1'));
+  assert.ok(links.some((link) => link.href === '/vocabulary?mode=mixed&level=A1'));
 });
 
 test('both pages guard unauthenticated sessions and redirect expired sessions', async () => {
   for (const name of ['courses', 'course']) {
     const p = await page(name, { unauthorized: true });
-    assert.equal(p.window.redirect, '/login.html');
+    assert.equal(p.window.redirect, '/login');
     assert.equal(p.reads.length, 0);
     const expired = await page(name, { failure: { status: 401 } });
-    assert.equal(expired.window.redirect, '/login.html');
+    assert.equal(expired.window.redirect, '/login');
   }
 });
 
@@ -356,7 +356,7 @@ test('A0 uses the existing level filter and unchanged course links', async () =>
   const a0Filter = filters.children.find((button) => button.dataset.level === 'A0');
   filters.events.click({ target: a0Filter });
   assert.match(p.get('courses-body').textContent, /Absolute Beginner/);
-  assert.equal(p.get('courses-body').querySelectorAll('a')[0].href, '/course.html?slug=fleng-a0');
+  assert.equal(p.get('courses-body').querySelectorAll('a')[0].href, '/course?slug=fleng-a0');
   assert.equal(a0Filter.attributes['aria-pressed'], 'true');
 });
 
@@ -384,7 +384,7 @@ async function lessonPage(search = '?slug=first', overrides = {}) {
   fill.className = 'lesson-fill';
   nodes.get('lesson-progress').append(fill);
   const window = {
-    location: new URL('http://localhost/lesson.html' + search),
+    location: new URL('http://localhost/lesson' + search),
     history: { state: null, replaceState(_state, _title, url) { window.location = new URL(url); } },
     matchMedia: () => ({ matches: false }),
   };
@@ -489,9 +489,9 @@ test('Dashboard shows hero, quick access, current course, goals and progress, ea
   }
   for (const id of ['hero-cta', 'daily-goals', 'next-course']) assert.match(html, new RegExp(`id="${id}"`));
   const quick = [...html.matchAll(/<a class="dashboard-card quick-card" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(quick, ['/courses.html', '/vocabulary.html', '/progress.html', '/leaderboard.html']);
+  assert.deepEqual(quick, ['/courses', '/vocabulary', '/progress', '/leaderboard']);
   for (const href of quick) {
-    const file = new URL(`../frontend${href}`, import.meta.url);
+    const file = new URL(`../frontend${href}.html`, import.meta.url); // clean URL -> page file
     await readFile(file, 'utf8'); // throws when the shortcut target does not exist
   }
 });

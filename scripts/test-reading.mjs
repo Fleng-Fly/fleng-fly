@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { READINGS, READING_LEVELS } from '../frontend/js/reading-content.js';
-import { gradeReading, restoreReading } from '../frontend/js/reading-state.js';
+import {
+  gradeReading, restoreReading, readingMinutes, wordCount, restoreTextSize, stepTextSize,
+  readingProgress, TEXT_SIZES, DEFAULT_TEXT_SIZE,
+} from '../frontend/js/reading-state.js';
 
 test('30 original texts, six per published level, with 300 valid questions and unique IDs', () => {
   assert.equal(READINGS.length, 30);
@@ -41,4 +44,18 @@ test('restore drafts and results, reject invalid answers and preserve best score
   assert.deepEqual(restoreReading(r, { answers: [0], best: 5 }), { answers: [0,...Array(9).fill(null)], finished: false, best: 5 });
   const answers = r.questions.map(q => q.answer);
   assert.deepEqual(restoreReading(r, { answers, finished: true, best: 2 }), { answers, finished: true, best: 10 });
+});
+test('reader helpers: reading time, text size steps and scroll progress', () => {
+  for (const reading of READINGS) assert.ok(readingMinutes(reading) >= 1 && wordCount(reading) > 0);
+  assert.equal(readingMinutes({ paragraphs: ['one two'] }), 1);
+  assert.equal(restoreTextSize(null), DEFAULT_TEXT_SIZE);
+  assert.equal(restoreTextSize('125'), 125);
+  assert.equal(restoreTextSize('999'), DEFAULT_TEXT_SIZE);
+  assert.equal(stepTextSize(DEFAULT_TEXT_SIZE, 1), TEXT_SIZES[TEXT_SIZES.indexOf(DEFAULT_TEXT_SIZE) + 1]);
+  assert.equal(stepTextSize(TEXT_SIZES.at(-1), 1), TEXT_SIZES.at(-1));
+  assert.equal(stepTextSize(TEXT_SIZES[0], -1), TEXT_SIZES[0]);
+  assert.equal(readingProgress(900, 2000, 900), 0);
+  assert.equal(readingProgress(-100, 2000, 900), 0.5);
+  assert.equal(readingProgress(-5000, 2000, 900), 1);
+  assert.equal(readingProgress(0, 0, 900), 1);
 });

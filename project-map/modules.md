@@ -53,7 +53,7 @@ other modules import that service, not its internals.
 | `app/db/session.py`   | 🟢     | async engine + `get_db` dependency                                |
 | `app/api/deps.py`     | 🟢     | `get_current_user` (Bearer access JWT)                            |
 | `app/api/router.py`   | 🟢     | aggregate `/api/v1` router                                        |
-| `app/main.py`         | 🟢     | app factory + `StaticFiles` mount serving `frontend/`             |
+| `app/main.py`         | 🟢     | app factory + `WebsiteFiles` mount serving `frontend/` with clean page URLs |
 | `frontend/`           | 🟢     | static HTML/CSS/JS UI (no build step)                             |
 
 ### Current dependency direction (allowed)
@@ -90,17 +90,17 @@ through `frontend/js/api.js`; protected pages use `requireSession()`.
 
 | Area                                                     | Page                 | Status | Notes                                                                                                             |
 | -------------------------------------------------------- | -------------------- | ------ | ----------------------------------------------------------------------------------------------------------------- |
-| Landing                                                  | `/index.html`        | 🟢     | hero + live backend status                                                                                        |
-| Login                                                    | `/login.html`        | 🟢     | real session                                                                                                      |
-| Register                                                 | `/register.html`     | 🟢     | account creation                                                                                                  |
-| Dashboard                                                | `/dashboard.html`    | 🟢     | protected; sidebar, catalog search, welcome hero, quick access, current course, daily goals, profile, progress, streak and learned-word count from the API |
-| Courses                                                  | `/courses.html`      | 🟢     | protected; catalog list (`GET /courses`)                                                                          |
-| Course                                                   | `/course.html?slug=` | 🟢     | protected; course detail + lesson list                                                                            |
-| Lesson                                                   | `/lesson.html?slug=` | 🟢     | protected; Theory/Practice/Test/Vocabulary, grading, progress and saved words                                     |
-| Settings                                                 | `/settings.html`     | 🟢     | protected; profile/email editing, language preference, password change, logout                                    |
+| Landing                                                  | `/`                  | 🟢     | hero + live backend status                                                                                        |
+| Login                                                    | `/login`        | 🟢     | real session                                                                                                      |
+| Register                                                 | `/register`     | 🟢     | account creation                                                                                                  |
+| Dashboard                                                | `/dashboard`    | 🟢     | protected; sidebar, catalog search, welcome hero, quick access, current course, daily goals, profile, progress, streak and learned-word count from the API |
+| Courses                                                  | `/courses`      | 🟢     | protected; catalog list (`GET /courses`)                                                                          |
+| Course                                                   | `/course?slug=` | 🟢     | protected; course detail + lesson list                                                                            |
+| Lesson                                                   | `/lesson?slug=` | 🟢     | protected; Theory/Practice/Test/Vocabulary, grading, progress and saved words                                     |
+| Settings                                                 | `/settings`     | 🟢     | protected; profile/email editing, language preference, password change, logout                                    |
 | Lesson player (quiz)                                     | —                    | 🟢     | exercises, submission and grading via the exercises API                                                           |
-| Words | `/vocabulary.html`, `/course-words.html` | 🟢 | personal words, Mixed Practice with single-pass traversal and reload recovery, and published course vocabulary |
-| Progress | `/progress.html` | 🟢 | real progress analytics and streaks |
+| Words | `/vocabulary`, `/course-words` | 🟢 | personal words, Mixed Practice with single-pass traversal and reload recovery, and published course vocabulary |
+| Progress | `/progress` | 🟢 | real progress analytics and streaks |
 | Challenges / AI Tutor | — | 🔴 |                                                                                                                   |
 
 ## AI layer
@@ -364,7 +364,7 @@ SQLite preparation now publishes only the exact `OWNER_AUTHORIZED_CURRICULUM_SHA
 `frontend/vocabulary.html` + vocabulary.js own personal word collection and four
 existing-API review modes. The former Our Team page (`team.html`) was removed in the UX overhaul;
 `css/motion.css` provides optional motion with reduced-motion support.
-`app.main.WebsiteFiles` revalidates static responses; Netlify `_headers` matches it.
+`app.main.WebsiteFiles` revalidates static responses; Netlify `_headers` matches it. It also serves clean page URLs (`/dashboard` → `dashboard.html`, `/dashboard.html` → 301 `/dashboard`); `netlify.toml` mirrors the rules.
 `version.json` and sidebar/footer expose the release. Desktop shell removed;
 START-FLENG compatibility commands start the browser website. See docs/website-release.md.
 
@@ -487,8 +487,9 @@ up and prepared in place; no migration or API/business-policy change is introduc
 
 - `frontend/reading.html`: protected workspace catalog and reading player.
 - `frontend/js/reading-content.js`: 30 original passages, A0–B2, 300 questions.
-- `frontend/js/reading-state.js`: practice grading, validation and draft restore.
-- `frontend/js/reading.js`: catalog, filters, test, results and per-account browser storage.
+- `frontend/js/reading-state.js`: practice grading, validation, draft restore and pure reader helpers (reading time, text size steps, scroll progress).
+- `frontend/js/reading.js`: catalog, filters, editorial reader (header, progress line, text size controls, test CTAs), test, results and per-account browser storage.
+- `frontend/css/reading.css`: reader-only column, typography, progress line and controls.
 - `scripts/test-reading.mjs`: content/grade/restore tests.
 - Uses existing workspace, session, i18n, catalog and lesson styles; no backend or AI changes.
 - Browser-local progress is separate from server-verified XP and course completion.

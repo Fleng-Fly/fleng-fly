@@ -5,12 +5,12 @@ const reviewUrl = '**/api/v1/vocabulary/*/review';
 const card = (page) => page.locator('.word-practice-card');
 
 async function seedWords(page, input) {
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.locator('#displayName').fill('Mixed practice learner');
   await page.locator('#email').fill(`mixed-${randomUUID()}@example.com`);
   await page.locator('#password').fill('mixed-practice-test-password');
   await page.locator('#submit-button').click();
-  await expect(page).toHaveURL(/dashboard\.html$/);
+  await expect(page).toHaveURL(/dashboard$/);
   await expect(page.locator('#dashboard-level')).toContainText('XP');
   return page.evaluate(async (rows) => {
     const api = await import('/js/api.js');
@@ -21,7 +21,7 @@ async function seedWords(page, input) {
 
 async function open(page, input = []) {
   const words = await seedWords(page, input);
-  await page.goto('/vocabulary.html');
+  await page.goto('/vocabulary');
   await expect(page.locator('#words-content')).toBeVisible();
   await page.getByRole('button', { name: 'Start Practice', exact: true }).click();
   return words;
@@ -36,7 +36,7 @@ test('Course Words Tests opens Mixed Practice on desktop and mobile', async ({ p
   await seedWords(page, [['train', 'поїзд'], ['plant', 'рослина'], ['stone', 'камінь'], ['crown', 'корона']]);
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    await page.goto('/course-words.html');
+    await page.goto('/course-words');
     const tests = page.getByRole('link', { name: 'Tests', exact: true });
     await expect(tests).toBeVisible();
     await expect(tests).toHaveCSS('background-image', /linear-gradient/);
@@ -50,7 +50,7 @@ test('Course Words Tests opens Mixed Practice on desktop and mobile', async ({ p
     expect(button.x + button.width).toBeLessThanOrEqual(viewport.width);
     expect(button.height).toBeGreaterThanOrEqual(44);
     await tests.click();
-    await expect(page).toHaveURL(/vocabulary\.html\?mode=mixed$/);
+    await expect(page).toHaveURL(/vocabulary\?mode=mixed$/);
     await expect(page.getByRole('heading', { name: 'Mixed Practice' })).toBeVisible();
     await expect(card(page)).toBeVisible();
     expect((await snapshot(page)).tasks.map((task) => task.type).sort()).toEqual(['choice', 'flashcards', 'letters', 'write']);

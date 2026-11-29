@@ -330,7 +330,7 @@ async def test_history_pagination_validation_and_start_limit(client):
 
 async def test_placement_page_and_assets_are_served(client):
     for path in [
-        "/placement-test.html",
+        "/placement-test",
         "/js/placement-test.js",
         "/js/placement-api.js",
         "/css/placement-test.css",

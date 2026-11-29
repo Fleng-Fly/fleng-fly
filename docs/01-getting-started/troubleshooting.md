@@ -6,6 +6,6 @@ Missing virtualenv/Uvicorn: run `npm run setup` and inspect pip/venv output. Exi
 
 Restricted execution environments can hang aiosqlite tests/migrations. Use a disposable database and the environment approval mechanism for an unrestricted run rather than removing tests or resetting data. Explicit async in-memory Settings URLs have a separate normalization bug; see [limitations](../12-reference/known-limitations.md).
 
-Old guides contain obsolete migration heads, machine-specific paths and `/login` examples. Query `alembic heads` and use `/login.html`. [Deployment troubleshooting](../09-deployment/troubleshooting.md) retains safe 403/503 procedures.
+Old guides contain obsolete migration heads, machine-specific paths and `/login` examples. Query `alembic heads` and use `/login`. [Deployment troubleshooting](../09-deployment/troubleshooting.md) retains safe 403/503 procedures.
 
 [Section index](README.md) · [Documentation home](../README.md)

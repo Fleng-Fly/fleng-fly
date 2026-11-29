@@ -77,7 +77,7 @@ function render() {
     if (word.example) copy.append(el('small', undefined, word.example));
     if (word.lessonSlug) {
       const link = el('a', 'dashboard-text-button', t('cw.openLesson', { lesson: word.lessonTitle || word.lessonSlug }));
-      link.href = `/lesson.html?slug=${encodeURIComponent(word.lessonSlug)}`;
+      link.href = `/lesson?slug=${encodeURIComponent(word.lessonSlug)}`;
       copy.append(link);
     }
     const actions = el('div', 'word-row-actions');
@@ -96,7 +96,7 @@ function render() {
         saved.add(word.id);
         save.textContent = t('cw.saved');
         $('course-word-feedback').textContent = t('cw.ready');
-        if (startPractice) location.assign(`/vocabulary.html?${new URLSearchParams({ mode: 'flashcards', word: word.word })}`);
+        if (startPractice) location.assign(`/vocabulary?${new URLSearchParams({ mode: 'flashcards', word: word.word })}`);
       } catch (error) {
         $('course-word-feedback').textContent = describeApiError(error);
       } finally {
@@ -151,7 +151,7 @@ async function load() {
     render();
   } catch (error) {
     if (serial !== request) return;
-    if (error.status === 401) { location.replace('/login.html'); return; }
+    if (error.status === 401) { location.replace('/login'); return; }
     $('course-words-error-text').textContent = describeApiError(error);
     $('course-words-error').hidden = false;
   } finally {

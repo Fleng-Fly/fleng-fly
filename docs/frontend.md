@@ -2,8 +2,8 @@
 
 > Status: **M2 implemented (Phase A)**. Stack: plain HTML5 / CSS3 / vanilla
 > JavaScript. The static files are served by the FastAPI backend from the same
-> origin as `/api/v1`. Routes: `/index.html`, `/login.html`, `/register.html`,
-> `/dashboard.html`, `/settings.html`.
+> origin as `/api/v1`. Pages use clean URLs (`/`, `/login`, `/dashboard`,
+> `/lesson?slug=…`); see [Clean page URLs](#clean-page-urls).
 
 > **UX overhaul:** EN/UK interface i18n is described in `docs/frontend-i18n.md`; the Our Team
 > page was removed; the dashboard, catalog and lesson player were simplified.
@@ -23,10 +23,43 @@ the `/api/v1` router. The frontend therefore runs on the same origin as the API,
 which keeps the HttpOnly refresh cookie first-party and removes the need for CORS
 in the browser.
 
+### Clean page URLs
+
+Every top-level `frontend/*.html` file is a page addressed without its extension.
+The HTML files stay where they are; only the URL changes.
+
+| Clean URL | File | Notes |
+| --- | --- | --- |
+| `/` | `index.html` | landing; `/index` is 404 |
+| `/login`, `/register`, `/reset-password` | `login.html`, `register.html`, `reset-password.html` | public; reset reads `?token=` |
+| `/dashboard`, `/courses`, `/progress`, `/leaderboard`, `/reading` | matching `.html` | signed in; `/reading?text=<id>` |
+| `/course?slug=…`, `/lesson?slug=…` | `course.html`, `lesson.html` | lesson also `&view=results`, `&tab=practice` |
+| `/vocabulary`, `/course-words` | `vocabulary.html`, `course-words.html` | vocabulary `?mode=…&level=…&word=…` |
+| `/placement-test` | `placement-test.html` | `?attempt=<id>` |
+| `/settings` | `settings.html` | `?google=linked`, `?googleError=…`, `#email-change=<token>` |
+| `/install`, `/offline` | `install.html`, `offline.html` | legacy PWA leftovers; install redirects to `/dashboard` |
+
+Rules (identical locally, on Render and on Netlify):
+
+- `GET`/`HEAD /<page>` serves `<page>.html` with 200; the address bar keeps the clean URL.
+- `/<page>.html` answers **301** to `/<page>` with the query string kept; browsers keep
+  the `#fragment` across the redirect. `/index.html` answers 301 to `/`. One hop, no loop.
+- Assets (`/css/*`, `/js/*`, `/fonts/*`, `/sw.js`, …), `/api/*`, nested paths, extensionless
+  asset names (`/js/api`), `/<page>/` with a trailing slash and unknown paths are not
+  rewritten (unknown paths stay 404).
+- FastAPI implements this in `WebsiteFiles` (`backend/app/main.py`), which serves both
+  `npm run dev` and the Render deployment. Netlify uses explicit rules in `netlify.toml`
+  (see `docs/deployment.md`).
+- Internal links, JS redirects and backend redirects (Google sign-in, `RESET_URL`,
+  `EMAIL_CHANGE_URL` defaults) use clean URLs only. Page detection compares the exact
+  pathname (`js/i18n-boot.js`), never a substring.
+- Adding a page: create `frontend/<page>.html`, then add its two rules to `netlify.toml`.
+  `backend/tests/test_clean_urls.py` and `scripts/test-clean-urls.mjs` fail until both
+  the inventory and Netlify rules include it.
+
 Consequences:
 
-- Page links are explicit (`/login.html`); the static server does not rewrite
-  `/login` to `login.html`.
+- Pages use clean URLs (`/login`, `/lesson?slug=…`); see below.
 - JavaScript is loaded as ES modules (`<script type="module">`), which requires
   the `text/javascript` MIME type that `StaticFiles` provides.
 - The API base URL is the relative `/api/v1`, so there is no environment
@@ -230,7 +263,7 @@ See [AI integration](ai-assistant-integration.md).
 
 ## Leaderboard — 2026-11-04
 
-`/leaderboard.html` shares Dashboard/Lessons workspace chrome. The authenticated
+`/leaderboard` shares Dashboard/Lessons workspace chrome. The authenticated
 `GET /leaderboard` response drives top-3 cards and the ranked table; caller rows
 are highlighted and an out-of-top-100 position stays visible. All names use
 textContent. Cards stack below 540px; the semantic table has a keyboard-focusable
@@ -281,8 +314,8 @@ dashboard. Tests: `scripts/test-daily-goals.mjs` and the dashboard cases in
   lesson actions use `completed` and `startedAt`. No local progress storage,
   start requests or XP writes occur on either course page. Unavailable progress
   produces an error rather than fabricated zero progress.
-- Catalog actions open `/course.html?slug=...`; lesson actions open the existing
-  `/lesson.html?slug=...`. The lesson response already supplies `courseSlug`
+- Catalog actions open `/course?slug=...`; lesson actions open the existing
+  `/lesson?slug=...`. The lesson response already supplies `courseSlug`
   for its breadcrumb and completion link. Course Details has Back to Courses.
 - Initial navigation, cached history restoration, window focus and returning
   from a hidden tab reload current data; concurrent loads are de-duplicated.
@@ -328,7 +361,7 @@ Empty/loading/error/retry and unavailable-history states passed. Screenshots:
 
 ## Reading practice
 
-`/reading.html` is a signed-in workspace page linked from the sidebar. It uses
+`/reading` is a signed-in workspace page linked from the sidebar. It uses
 existing catalog and lesson styles. The published course levels A0, A1, A2, B1
 and B2 each have six original passages, with ten questions per passage (six
 multiple-choice and four True/False). A0 is the introductory Fleng level.
@@ -340,10 +373,30 @@ The result explains the correct answers with evidence from the passage.
 `frontend/js/reading-content.js` contains stable content IDs;
 `reading-state.js` validates draft answers and calculates results;
 `reading.js` renders the page and saves drafts, results and best scores to
-`fleng.reading.v1:<user.id>` in localStorage. This is browser-local practice,
+`fleng.reading.v2:<user.id>` in localStorage. This is browser-local practice,
 not server-verified assessment: it does not award XP, update course progress,
 sync across devices, or invoke an AI provider. Existing AI modules, API,
 database and CSS are unchanged. The user interface follows existing EN/UK i18n.
+
+The reader (`?text=<id>`) is an editorial column styled by `css/reading.css`:
+an article header (level badge, estimated reading time at 130 words per
+minute, word and question counts, English title as the page `h1`, Ukrainian
+title), a centred ~42rem column (about 70–75 characters per line at the 18px
+desktop body size, 17px on small screens, line height 1.8), and a final
+"Finished reading?" call to action. The header "Go to the test ↓" link and the
+final button both point at `#reading-test` on the same page; grading is
+unchanged. Passages have no structured headings or callouts, so none are
+rendered: paragraphs are shown exactly as stored.
+
+A 3px progress line under the header sticks to the top of the viewport while
+reading. It shows how much of the passage has entered the viewport (0 before
+the first line appears, 1 once the last line is visible), uses a
+`requestAnimationFrame`-throttled passive scroll listener and a
+`transform: scaleX()` fill (no layout shift), and is removed through an
+`AbortController` whenever the view re-renders. Text size controls (A−, reset
+showing the current percentage, A+) step through 90/100/112/125/140% and are
+saved per browser in `fleng.reading.textSize.v1`, like the AI chat size. Limits
+use `aria-disabled` so keyboard focus is not lost.
 
 Run `node --test scripts/test-reading.mjs` for content structure, grading and
 restoration checks or `npm run frontend:test` for the existing frontend suite

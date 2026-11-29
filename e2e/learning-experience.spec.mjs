@@ -5,32 +5,32 @@ import { expect, test } from '@playwright/test';
 const LESSON = 'fleng-a0-classroom';
 
 async function register(page) {
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.getByLabel('Display name').fill(`E2E ${randomUUID().slice(0, 8)}`);
   await page.getByLabel('Email', { exact: true }).fill(`e2e-${randomUUID()}@example.com`);
   await page.getByLabel('Password').fill('e2e-correct-horse-battery');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/dashboard\.html$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 test('a signed-in learner opening the site lands on the dashboard, signed-out on the landing page', async ({ page }) => {
   await register(page);
-  for (const path of ['/', '/index.html', '/login.html', '/register.html']) {
+  for (const path of ['/', '/index.html', '/login', '/register', '/login.html']) {
     await page.goto(path);
-    await expect(page, path).toHaveURL(/\/dashboard\.html$/);
+    await expect(page, path).toHaveURL(/\/dashboard$/);
     // Let the dashboard finish its session refresh before the next navigation: the refresh
     // cookie rotates on every load, and an aborted request would lose the new cookie.
     await page.waitForLoadState('networkidle');
   }
   // Google is not configured here, so Settings must not offer to connect it.
-  await page.goto('/settings.html');
+  await page.goto('/settings');
   await expect(page.locator('#settings-content')).toBeVisible();
   await expect(page.locator('#google-card')).toBeHidden();
   await page.waitForLoadState('networkidle');
   // Google is not configured in this environment, so its button stays hidden.
   await page.context().clearCookies();
   await page.evaluate(() => localStorage.clear());
-  await page.goto('/login.html');
+  await page.goto('/login');
   await expect(page.locator('#login-form')).toBeVisible();
   await expect(page.locator('#google-block')).toBeHidden();
   await page.goto('/');
@@ -39,7 +39,7 @@ test('a signed-in learner opening the site lands on the dashboard, signed-out on
 
 test('every exercise states its task and "I don\'t understand" keeps the draft answer', async ({ page }) => {
   await register(page);
-  await page.goto(`/lesson.html?slug=${LESSON}&tab=practice`);
+  await page.goto(`/lesson?slug=${LESSON}&tab=practice`);
   const card = page.locator('.lesson-question');
   await expect(card.locator('.lesson-instruction')).toContainText('Task:');
   await expect(card.locator('.lesson-question-meta')).toContainText('/ 22');
@@ -61,7 +61,7 @@ test('every exercise states its task and "I don\'t understand" keeps the draft a
 
 test('finishing a lesson fills the personal dictionary once, with course and lesson filters', async ({ page }) => {
   await register(page);
-  await page.goto(`/lesson.html?slug=${LESSON}`);
+  await page.goto(`/lesson?slug=${LESSON}`);
   const completed = await page.evaluate(async (slug) => {
     const api = await import('/js/api.js');
     const lesson = await api.getLesson(slug);
@@ -81,7 +81,7 @@ test('finishing a lesson fills the personal dictionary once, with course and les
   expect(completed.completed).toBe(true);
   expect(completed.exercisesTotal).toBe(22);
 
-  await page.goto('/vocabulary.html');
+  await page.goto('/vocabulary');
   await expect(page.locator('#word-count')).toHaveText('20 words');
   await expect(page.locator('#word-list')).toContainText('repeat');
   await expect(page.locator('#word-list')).toContainText('A0');
@@ -93,7 +93,7 @@ test('finishing a lesson fills the personal dictionary once, with course and les
   await expect(page.locator('#word-list')).toContainText('listen');
 
   // Repeating the lesson does not duplicate words.
-  await page.goto(`/lesson.html?slug=${LESSON}`);
+  await page.goto(`/lesson?slug=${LESSON}`);
   const total = await page.evaluate(async () => {
     const api = await import('/js/api.js');
     return (await api.getVocabularyStats()).totalWords;

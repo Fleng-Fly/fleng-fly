@@ -213,7 +213,7 @@ async def providers(settings: Settings = Depends(get_settings)) -> dict[str, boo
 
 
 def _login_redirect(page: str, error: str) -> RedirectResponse:
-    target = "/register.html" if page == "register" else "/login.html"
+    target = "/register" if page == "register" else "/login"
     return RedirectResponse(f"{target}?error={error}", status_code=status.HTTP_302_FOUND)
 
 
@@ -298,7 +298,7 @@ _LINK_ERRORS = {
 
 def _failed(page: str, linking: bool, code: str, settings: Settings) -> RedirectResponse:
     if linking:
-        response = RedirectResponse(f"/settings.html?googleError={code}", status.HTTP_302_FOUND)
+        response = RedirectResponse(f"/settings?googleError={code}", status.HTTP_302_FOUND)
     else:
         response = _login_redirect(page, code)
     _clear_oauth_cookie(response, settings)
@@ -338,7 +338,7 @@ async def google_callback(
         profile = await client.verify_id_token(id_token, saved["nonce"])
         if linking:
             await service.link_google(db, user_id=UUID(saved["link"]), profile=profile)
-            response = RedirectResponse("/settings.html?google=linked", status.HTTP_302_FOUND)
+            response = RedirectResponse("/settings?google=linked", status.HTTP_302_FOUND)
             _clear_oauth_cookie(response, settings)
             return response
         user = await service.sign_in_with_google(db, profile)
@@ -351,7 +351,7 @@ async def google_callback(
         return _failed(page, linking, _LINK_ERRORS.get(exc.code, "google_failed"), settings)
     except ValueError:  # a state cookie without a usable account id
         return _failed(page, linking, "google_state", settings)
-    response = RedirectResponse("/dashboard.html", status_code=status.HTTP_302_FOUND)
+    response = RedirectResponse("/dashboard", status_code=status.HTTP_302_FOUND)
     _set_refresh_cookie(response, raw_refresh, settings)
     _clear_oauth_cookie(response, settings)
     return response

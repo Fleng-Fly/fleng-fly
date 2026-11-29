@@ -3,25 +3,25 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 const pages = [
-  '/dashboard.html',
-  '/courses.html',
-  '/course.html?slug=english-foundations',
-  '/lesson.html?slug=greetings-and-introductions',
-  '/vocabulary.html',
-  '/course-words.html',
-  '/progress.html',
-  '/leaderboard.html',
-  '/settings.html',
-  '/placement-test.html',
+  '/dashboard',
+  '/courses',
+  '/course?slug=english-foundations',
+  '/lesson?slug=greetings-and-introductions',
+  '/vocabulary',
+  '/course-words',
+  '/progress',
+  '/leaderboard',
+  '/settings',
+  '/placement-test',
 ];
 
 async function signIn(page) {
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.getByLabel('Display name').fill('Responsive Learner');
   await page.getByLabel('Email', { exact: true }).fill(`responsive-${randomUUID()}@example.com`);
   await page.getByLabel('Password').fill('responsive-test-password');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/dashboard\.html$/);
+  await expect(page).toHaveURL(/dashboard$/);
   await expect(page.locator('#dashboard-level')).toContainText('XP');
 }
 
@@ -34,12 +34,12 @@ for (const width of [1440, 768, 390, 360]) {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/');
-    await expect(page.locator('.hero a[href="/register.html"]')).toBeVisible();
+    await expect(page.locator('.hero a[href="/register"]')).toBeVisible();
     await signIn(page);
     for (const path of pages) {
       await page.goto(path);
       await expect(page.locator('main')).toBeVisible();
-      if (path !== '/placement-test.html') {
+      if (path !== '/placement-test') {
         await expect(page.locator('#profile-short-name')).toContainText('Responsive');
       } else {
         await expect(page.locator('#placement-start')).toBeEnabled();
@@ -50,7 +50,7 @@ for (const width of [1440, 768, 390, 360]) {
         content: document.documentElement.scrollWidth,
       }));
       expect(size.content, `${path} at ${width}px`).toBeLessThanOrEqual(size.viewport + 1);
-      if (path === '/dashboard.html' || path.startsWith('/lesson.html')) {
+      if (path === '/dashboard' || path.startsWith('/lesson')) {
         await page.screenshot({
           path: info.outputPath(
             `${path.includes('dashboard') ? 'dashboard' : 'lesson'}-${width}.png`,
@@ -60,7 +60,7 @@ for (const width of [1440, 768, 390, 360]) {
       }
     }
     if (width <= 768) {
-      await page.goto('/dashboard.html');
+      await page.goto('/dashboard');
       const open = page.locator('#nav-open');
       await open.click();
       await expect(open).toHaveAttribute('aria-expanded', 'true');
@@ -91,22 +91,22 @@ test('EN/UK switch persists to the account and keeps shared pages usable', async
   await page.reload();
   await expect(page.locator('#dashboard-level')).toContainText('XP');
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
-  await page.goto('/vocabulary.html');
+  await page.goto('/vocabulary');
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   await expect(page.locator('#profile-short-name')).toContainText('Responsive');
-  await page.goto('/dashboard.html');
+  await page.goto('/dashboard');
   await page.getByRole('button', { name: 'Fleng AI', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Чат Fleng AI' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Новий чат' })).toBeVisible();
   await page.getByRole('button', { name: 'Закрити чат' }).click();
-  await page.goto('/placement-test.html');
+  await page.goto('/placement-test');
   const start = page.waitForResponse((res) =>
     res.url().endsWith('/api/v1/placement-test/attempts') && res.request().method() === 'POST');
   await page.locator('#placement-start').click();
   const attempt = await (await start).json();
   await expect(page.locator('#placement-question')).toContainText('Вибери найкращий варіант відповіді.');
   await expect(page.locator('#placement-question legend')).toHaveText(attempt.questions[0].prompt);
-  await page.goto('/vocabulary.html');
+  await page.goto('/vocabulary');
   await Promise.all([
     page.waitForEvent('domcontentloaded'),
     page.locator('button[data-lang="en"]').click(),
@@ -128,7 +128,7 @@ test('A0 sidecar guide, hint and Ukrainian wrong-answer explanation survive inte
   await signIn(page);
   const lesson = await (await page.request.get('/api/v1/lessons/fleng-a0-hello')).json();
   const exercise = lesson.exercises[0];
-  await page.goto('/lesson.html?slug=fleng-a0-hello');
+  await page.goto('/lesson?slug=fleng-a0-hello');
   await expect(page.locator('.lesson-guide-text')).toHaveText(lesson.guide.explanation.en);
   await Promise.all([
     page.waitForEvent('domcontentloaded'),

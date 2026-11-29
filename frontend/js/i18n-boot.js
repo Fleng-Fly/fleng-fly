@@ -20,8 +20,9 @@
 // signed-in learner is sent straight to the dashboard without seeing these pages.
 (function () {
   try {
-    var path = window.location.pathname;
-    var entry = path === '/' || path === '/index.html' || path === '/login.html' || path === '/register.html';
+    // Exact page match; the legacy `.html` form is accepted in case a host serves it directly.
+    var path = window.location.pathname.replace(/\.html$/, '');
+    var entry = path === '/' || path === '/index' || path === '/login' || path === '/register';
     if (entry && window.localStorage.getItem('fleng.session.hint')) {
       document.documentElement.classList.add('session-pending');
       window.setTimeout(function () { document.documentElement.classList.remove('session-pending'); }, 3000);

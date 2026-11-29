@@ -102,7 +102,7 @@ async def test_auth_reviewer_loopback_and_host_guards(preview):
     assert (await client.get("/api/v1/courses", headers=outside)).status_code == 403
     headers = await login(client)
     assert (await client.get("/api/v1/courses", headers=headers)).status_code == 200
-    assert (await client.get("/courses.html", headers={"Host": "evil.example"})).status_code == 400
+    assert (await client.get("/courses", headers={"Host": "evil.example"})).status_code == 400
     async with AsyncClient(
         transport=ASGITransport(app=app, client=("198.51.100.9", 1234)),
         base_url="http://127.0.0.1:3011",

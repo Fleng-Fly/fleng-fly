@@ -44,7 +44,7 @@ test('Markdown rejects HTML, events, SVG, unsafe links and obfuscated protocols'
   for (const tag of ['script', 'svg', 'img', 'iframe', 'a']) assert.equal(all(root, tag).length, 0, tag);
   assert.ok(root.textContent.includes(payload));
   for (const value of ['java\nscript:evil', 'javascript:evil', 'data:text/html,evil', '//evil.example', '\\evil.example', 'https://user:password@example.com', 'java%73cript:evil']) assert.equal(safeMarkdownURL(value), null, value);
-  for (const value of ['https://example.com', 'http://example.com', 'mailto:hello@example.com', '/courses.html', '#section']) assert.equal(safeMarkdownURL(value), value);
+  for (const value of ['https://example.com', 'http://example.com', 'mailto:hello@example.com', '/courses', '#section']) assert.equal(safeMarkdownURL(value), value);
 });
 
 test('streaming rerenders unfinished Markdown safely and replaces the previous tree', () => {
@@ -72,7 +72,7 @@ await workspace.link((specifier) => {
 
 for (const active of ['words', 'practice', 'course-words', 'dashboard']) {
   test(`Words navigation: ${active} selects its real section and opens only when relevant`, () => {
-    const destinations = ['/dashboard.html', '/vocabulary.html', '/course-words.html'];
+    const destinations = ['/dashboard', '/vocabulary', '/course-words'];
     const links = destinations.map((href) => { const node = new Node('a'); node.setAttribute('href', href); return node; });
     const group = new Node('details');
     const scope = { querySelectorAll: () => links, querySelector: () => group };
@@ -143,7 +143,7 @@ test('Course Words pages real API data, filters by course, saves and opens exist
   assert.equal(saves[0].word, 'word25000');
   await buttons[1].events.click();
   assert.equal(saves.length, 1);
-  assert.equal(navigations[0], '/vocabulary.html?mode=flashcards&word=word25000');
+  assert.equal(navigations[0], '/vocabulary?mode=flashcards&word=word25000');
   node('word-course').value = 'course';
   fail = true;
   await node('word-course').events.change();

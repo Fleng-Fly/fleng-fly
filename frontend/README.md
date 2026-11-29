@@ -40,8 +40,9 @@ frontend/
 
 ## Conventions
 
-- `.html` links are explicit (`/login.html`); the static server does not rewrite
-  `/login` to `login.html`.
+- Page links use clean URLs (`/login`, `/lesson?slug=…`): the server serves
+  `login.html` and 301-redirects legacy `/login.html`. See `docs/frontend.md`
+  ("Clean page URLs").
 - All user-controlled or server-provided text is rendered with `textContent`,
   never `innerHTML`.
 - The access token lives in a JavaScript variable only (never
@@ -62,7 +63,7 @@ frontend/
 
 Website installation has been removed. No page links to a web manifest or
 advertises standalone mode. Header, landing, sidebar and offline pages have no
-installation links. `/install.html` redirects to Dashboard. The old manifest is
+installation links. `/install` redirects to Dashboard. The old manifest is
 an empty compatibility stub, and `js/pwa.js` only suppresses legacy install
 prompts and unregisters this app's old root `/sw.js` worker. The worker itself
 also retires its old registration on update. Only `fleng-offline-v*` caches are

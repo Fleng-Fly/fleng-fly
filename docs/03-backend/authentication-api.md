@@ -157,7 +157,7 @@ Request body: none.
 
 Declared responses:
 
-- **200**: Successful Response; this route actually answers `302` to Google (or to `/login.html?error=google_unavailable` when Google is not configured).
+- **200**: Successful Response; this route actually answers `302` to Google (or to `/login?error=google_unavailable` when Google is not configured).
 
 Errors/permissions: module-specific and shared runtime rules above apply. No caller-selected owner override exists.
 
@@ -173,7 +173,7 @@ Request body: none.
 
 Declared responses:
 
-- **200**: Successful Response; this route actually answers `302` to `/dashboard.html` and sets the refresh cookie, or `302` to `/login.html?error=google_*` (`google_link_required` when a password account already uses the email). When the state cookie was minted by `POST /auth/google/link` it only links the identity and answers `302` to `/settings.html?google=linked` or `/settings.html?googleError=*`, without issuing a session. See docs/authentication.md for the flow and account-linking rules.
+- **200**: Successful Response; this route actually answers `302` to `/dashboard` and sets the refresh cookie, or `302` to `/login?error=google_*` (`google_link_required` when a password account already uses the email). When the state cookie was minted by `POST /auth/google/link` it only links the identity and answers `302` to `/settings?google=linked` or `/settings?googleError=*`, without issuing a session. See docs/authentication.md for the flow and account-linking rules.
 
 Errors/permissions: module-specific and shared runtime rules above apply. No caller-selected owner override exists.
 

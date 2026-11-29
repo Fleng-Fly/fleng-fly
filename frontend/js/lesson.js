@@ -191,7 +191,7 @@ function showError(error) {
   retry.type = 'button';
   retry.addEventListener('click', loadLesson);
   const catalog = el('a', 'lesson-button lesson-button-secondary', t('dashboard.browse'));
-  catalog.href = '/courses.html';
+  catalog.href = '/courses';
   box.append(retry, catalog);
 }
 
@@ -203,7 +203,7 @@ function renderHero() {
   $('lesson-title').textContent = lesson.title;
   $('lesson-subtitle').textContent = lesson.summary || t('lesson.continuePractice');
   $('lesson-course-link').textContent = lesson.courseTitle;
-  $('lesson-course-link').href = `/course.html?slug=${encodeURIComponent(lesson.courseSlug)}`;
+  $('lesson-course-link').href = `/course?slug=${encodeURIComponent(lesson.courseSlug)}`;
   $('lesson-activity-count').textContent = t('lesson.activities', { done: progress.exercisesCompleted, total: progress.exercisesTotal });
   $('lesson-xp').textContent = t('lesson.xpEarned', { xp: progress.xpEarned });
   setProgressBar($('lesson-progress'), progress.exercisesCompleted, progress.exercisesTotal);
@@ -282,13 +282,13 @@ async function loadNextStep(lesson) {
     const position = course.lessons.findIndex((item) => item.slug === lesson.slug);
     const nextLesson = position >= 0 ? course.lessons[position + 1] : null;
     if (nextLesson) return {
-      href: `/lesson.html?slug=${encodeURIComponent(nextLesson.slug)}`,
+      href: `/lesson?slug=${encodeURIComponent(nextLesson.slug)}`,
       label: t('completion.nextLesson'),
     };
     const all = await listCourses();
     const index = all.findIndex((item) => item.slug === lesson.courseSlug);
     if (index >= 0 && all[index + 1]) return {
-      href: `/course.html?slug=${encodeURIComponent(all[index + 1].slug)}`,
+      href: `/course?slug=${encodeURIComponent(all[index + 1].slug)}`,
       label: t('completion.continue'),
     };
   } catch {
@@ -397,7 +397,7 @@ async function submit(exercise, answer, assessment) {
     renderPreview();
   } catch (error) {
     if (error?.status === 401) {
-      window.location.replace('/login.html');
+      window.location.replace('/login');
       return;
     }
     state.errors.set(exercise.id, describeApiError(error));
@@ -486,7 +486,7 @@ async function revealModelAnswer(exercise, answer) {
     const { modelAnswer } = await previewSelfCheck(state.lesson.slug, { exerciseId: exercise.id, answer });
     state.selfChecks.set(exercise.id, { answer, modelAnswer });
   } catch (error) {
-    if (error?.status === 401) window.location.replace('/login.html');
+    if (error?.status === 401) window.location.replace('/login');
     else state.errors.set(exercise.id, describeApiError(error));
   } finally {
     state.busy = false;
@@ -809,7 +809,7 @@ async function loadVocabulary() {
     state.vocabulary.more = page.length === 30;
     state.vocabulary.loaded = true;
   } catch (error) {
-    if (error?.status === 401) { window.location.replace('/login.html'); return; }
+    if (error?.status === 401) { window.location.replace('/login'); return; }
     state.vocabulary.error = describeApiError(error);
   } finally {
     state.vocabulary.loading = false;
@@ -867,7 +867,7 @@ async function loadLesson() {
     renderPreview();
     void restorePendingSubmission(slug);
   } catch (error) {
-    if (error?.status === 401) { window.location.replace('/login.html'); return; }
+    if (error?.status === 401) { window.location.replace('/login'); return; }
     showError(error);
   }
 }

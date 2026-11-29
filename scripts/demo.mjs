@@ -47,7 +47,7 @@ async function check() {
   if (!healthResponse.ok || health.service !== 'backend' || health.database !== 'up') {
     throw new Error('FastAPI or the database is not ready');
   }
-  for (const path of ['/', '/login.html', '/dashboard.html', '/courses.html', '/lesson.html']) {
+  for (const path of ['/', '/login', '/dashboard', '/courses', '/lesson']) {
     if (!(await request(path)).ok) throw new Error(`Page failed: ${path}`);
   }
   const credentials = JSON.parse(readFileSync(credentialsFile, 'utf8'));

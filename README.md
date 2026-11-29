@@ -242,7 +242,7 @@ users/progress; fresh-schema migrations/catalog initialization commit atomically
 
 ## Placement Test MVP
 
-After applying migrations, signed-in learners can open `/placement-test.html`
+After applying migrations, signed-in learners can open `/placement-test`
 for a separate, resumable diagnostic with saved attempts and course suggestions.
 It awards no XP and never updates profile level or learning progress. Results
 are approximate A1–B2 starting-point guidance; C1/C2 cannot be confirmed and the

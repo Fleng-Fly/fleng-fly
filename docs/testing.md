@@ -47,8 +47,8 @@ Backend (`backend/tests/`):
 
 Static frontend (`backend/tests/test_frontend.py`):
 
-- pages (`/`, `/login.html`, `/dashboard.html`, `/courses.html`, `/course.html`,
-  `/lesson.html`, `/settings.html`) and JS assets are served with the expected
+- pages (`/`, `/login`, `/dashboard`, `/courses`, `/course`,
+  `/lesson`, `/settings`) and JS assets are served with the expected
   content types;
 - `/api/v1/health` is reachable alongside the frontend on the same origin;
 - `test_auth.py` additionally asserts same-origin requests are accepted and

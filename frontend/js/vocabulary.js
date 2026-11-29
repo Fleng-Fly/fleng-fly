@@ -147,7 +147,7 @@ function renderWords() {
     if (!state.words.length) {
       const actions = el('div', 'word-practice-actions');
       const courses = el('a', 'lesson-button lesson-button-primary', t('vocab.goToCourses'));
-      courses.href = '/courses.html';
+      courses.href = '/courses';
       actions.append(courses, control(t('vocab.addFirst'), openAddDialog));
       card.append(actions);
     }
@@ -169,7 +169,7 @@ function renderWords() {
     details.append(el('p', 'word-detail-label', t('vocab.example')), el('p', 'word-example', word.example || t('vocab.noExample')));
     if (word.lessonSlug) {
       const link = el('a', 'dashboard-text-button', t('vocab.openLesson', { lesson: word.lessonTitle || word.lessonSlug }));
-      link.href = `/lesson.html?slug=${encodeURIComponent(word.lessonSlug)}`;
+      link.href = `/lesson?slug=${encodeURIComponent(word.lessonSlug)}`;
       details.append(link);
     }
     details.append(el('p', 'dashboard-muted', word.source === 'lesson' ? t('vocab.fromLesson') : t('vocab.addedByYou')));
@@ -342,7 +342,7 @@ function renderSummary(target) {
     })),
     retryMistakes: wrong.length ? () => startPractice(undefined, wrong, tasks) : undefined,
     tryAgain: () => startPractice(undefined, levelTest ? undefined : ids),
-    finish: () => levelTest ? location.assign('/course-words.html') : setMode('list'),
+    finish: () => levelTest ? location.assign('/course-words') : setMode('list'),
     backToCourses: !levelTest,
   });
   heading.focus();
@@ -633,7 +633,7 @@ if (levelTest) {
   $('personal-words-heading').hidden = true;
   $('level-test-heading').hidden = false;
   $('level-test-title').textContent = t('vocab.levelTest', { level: levelTest });
-  $('level-test-course').href = `/course.html?slug=fleng-vocabulary-${levelTest.toLowerCase()}`;
+  $('level-test-course').href = `/course?slug=fleng-vocabulary-${levelTest.toLowerCase()}`;
   $('words-loading').textContent = t('cw.loading');
   $('words-loading').setAttribute('data-i18n', 'cw.loading');
   $('words-stats').hidden = true;

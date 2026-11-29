@@ -158,7 +158,7 @@ function bindPage() {
       clearPasswordForm();
       setAccessToken(null);
       window.alert(t('settings.pwDone'));
-      window.location.assign('/login.html');
+      window.location.assign('/login');
     } catch (error) {
       feedback('password-feedback', describeApiError(error), true);
     } finally {
@@ -173,7 +173,7 @@ function bindPage() {
     try {
       await logout();
       setAccessToken(null);
-      window.location.assign('/login.html');
+      window.location.assign('/login');
     } catch (error) {
       feedback('logout-feedback', describeApiError(error), true);
       setBusy(button, false, t('auth.logout'));
@@ -234,7 +234,7 @@ async function main() {
       await confirmEmailChange(token);
       setAccessToken(null);
       window.alert(t('settings.emailDone'));
-      window.location.replace('/login.html');
+      window.location.replace('/login');
       return;
     } catch (error) { window.alert(describeApiError(error)); }
   }

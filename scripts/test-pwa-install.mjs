@@ -38,9 +38,9 @@ assert.deepEqual((await setup({ fail: true })).deleted, ['fleng-offline-v1']);
 const root = new URL('../frontend/', import.meta.url);
 for (const file of readdirSync(root).filter((file) => file.endsWith('.html'))) {
   const html = readFileSync(new URL(file, root), 'utf8');
-  assert.doesNotMatch(html, /rel=["']manifest["']|apple-mobile-web-app|href=["']\/install\.html["']|Встановити|Встановлення|Встанови Fleng/, file);
+  assert.doesNotMatch(html, /rel=["']manifest["']|apple-mobile-web-app|href=["']\/install(?:\.html)?["']|Встановити|Встановлення|Встанови Fleng/, file);
 }
 const redirect = readFileSync(new URL('install.html', root), 'utf8');
-assert.match(redirect, /http-equiv="refresh" content="0; url=\/dashboard.html"/);
+assert.match(redirect, /http-equiv="refresh" content="0; url=\/dashboard"/);
 assert.deepEqual(JSON.parse(readFileSync(new URL('manifest.webmanifest', root), 'utf8')), {});
 console.log('Installation removal: no UI/manifest links, legacy redirect, selective unregister, prompt suppression and failure tolerance passed.');

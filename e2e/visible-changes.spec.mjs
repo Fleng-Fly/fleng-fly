@@ -4,12 +4,12 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 async function register(page) {
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.getByLabel('Display name').fill('Visible E2E');
   await page.getByLabel('Email', { exact: true }).fill(`visible-${randomUUID()}@example.com`);
   await page.getByLabel('Password').fill('e2e-correct-horse-battery');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/dashboard\.html$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 async function finishLesson(page, slug) {
@@ -33,12 +33,12 @@ async function finishLesson(page, slug) {
 
 test('the first course in the catalog opens a lesson with ten exercises, tasks and AI help', async ({ page }) => {
   await register(page);
-  await page.goto('/courses.html');
-  const first = page.locator('a[href*="course.html"]').first();
+  await page.goto('/courses');
+  const first = page.locator('a[href^="/course?"]').first();
   await expect(first).toBeVisible();
   await first.click();
-  await page.locator('a[href*="lesson.html"]').first().click();
-  await expect(page).toHaveURL(/lesson\.html/);
+  await page.locator('a[href^="/lesson?"]').first().click();
+  await expect(page).toHaveURL(/\/lesson\?slug=/);
   await page.getByRole('tab', { name: 'Practice' }).click();
   const card = page.locator('.lesson-question');
   await expect(card.locator('.lesson-question-meta')).toContainText('/ 10');
@@ -49,11 +49,11 @@ test('the first course in the catalog opens a lesson with ten exercises, tasks a
 
 test('finishing the first demo lesson collects its ten words into the dictionary', async ({ page }) => {
   await register(page);
-  await page.goto('/lesson.html?slug=greetings-and-introductions');
+  await page.goto('/lesson?slug=greetings-and-introductions');
   const lesson = await finishLesson(page, 'greetings-and-introductions');
   expect(lesson.completed).toBe(true);
   expect(lesson.exercisesTotal).toBe(10);
-  await page.goto('/vocabulary.html');
+  await page.goto('/vocabulary');
   await expect(page.locator('#word-count')).toHaveText('10 words');
   await expect(page.locator('#word-list')).toContainText('goodbye');
   await expect(page.locator('#word-course')).toBeVisible();
@@ -65,7 +65,7 @@ test('finishing the first demo lesson collects its ten words into the dictionary
 
 test('theory shows the rule as short numbered steps with the extras folded away', async ({ page }) => {
   await register(page);
-  await page.goto('/lesson.html?slug=fleng-a0-classroom');
+  await page.goto('/lesson?slug=fleng-a0-classroom');
   const steps = page.locator('.lesson-rule-steps li');
   await expect(steps.first()).toBeVisible();
   const texts = await steps.allTextContents();
@@ -81,7 +81,7 @@ test('Settings offers to connect Google when the server has it configured', asyn
   await register(page);
   // Only the server flag is simulated: Google credentials are not available in this environment.
   await page.route('**/api/v1/auth/providers', (route) => route.fulfill({ json: { google: true } }));
-  await page.goto('/settings.html');
+  await page.goto('/settings');
   await expect(page.locator('#google-card')).toBeVisible();
   await expect(page.locator('#google-link-form')).toBeVisible();
   await expect(page.getByLabel('Confirm your password')).toBeVisible();
@@ -98,17 +98,17 @@ test('the sidebar has a collapsible Words group with Course Words and My Words',
   await expect(group.getByRole('link', { name: 'Course Words' })).toBeVisible();
   await expect(group.getByRole('link', { name: 'My Words' })).toBeVisible();
   await group.getByRole('link', { name: 'My Words' }).click();
-  await expect(page).toHaveURL(/\/vocabulary\.html$/);
+  await expect(page).toHaveURL(/\/vocabulary$/);
   await expect(page.locator('#dashboard-sidebar a[aria-current="page"]')).toHaveText('My Words');
   await expect(page.locator('#words-navigation')).toHaveJSProperty('open', true);
-  await page.goto('/course-words.html');
+  await page.goto('/course-words');
   await expect(page.locator('#dashboard-sidebar a[aria-current="page"]')).toHaveText('Course Words');
   await expect(page.locator('h1')).toContainText('Course Words');
 });
 
 for (const [pageName, path, button] of [
-  ['login', '/login.html', 'Continue with Google'],
-  ['register', '/register.html', 'Sign up with Google'],
+  ['login', '/login', 'Continue with Google'],
+  ['register', '/register', 'Sign up with Google'],
 ]) {
   test(`${pageName}: Google button is hidden by default, shown when available, and starts the OAuth route`, async ({ page }) => {
     await page.goto(path);
@@ -126,7 +126,7 @@ for (const [pageName, path, button] of [
     expect(box.y).toBeGreaterThan(submit.y + submit.height);
     await google.click();
     // Not configured on the test server: the real start route redirects back with an error.
-    await expect(page).toHaveURL(new RegExp(`${pageName}\\.html\\?error=google_unavailable`));
+    await expect(page).toHaveURL(new RegExp(`/${pageName}\\?error=google_unavailable`));
     await expect(page.locator('#form-error')).toBeVisible();
     await expect(page.locator('#form-error')).toContainText('not available');
   });

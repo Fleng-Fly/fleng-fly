@@ -98,7 +98,7 @@ async def run(args):
                     "document.body.innerText.includes('\\uFFFD')})"
                 )
 
-            await navigate("/login.html")
+            await navigate("/login")
             await evaluate(
                 "(()=>{document.getElementById('email').value="
                 + json.dumps(marker["reviewer_email"])
@@ -106,7 +106,7 @@ async def run(args):
                 + json.dumps(marker["reviewer_password"])
                 + ";document.getElementById('login-form').requestSubmit();return true})()"
             )
-            await wait("location.pathname === '/dashboard.html'")
+            await wait("location.pathname === '/dashboard'")
             content = load_curriculum()
             report = {
                 "browser": session["capabilities"]["browserVersion"],
@@ -123,14 +123,14 @@ async def run(args):
                         "devicePixelRatio": 1,
                     },
                 )
-                await navigate("/courses.html")
+                await navigate("/courses")
                 await wait("document.querySelectorAll('.catalog-card').length === 7")
                 report["checks"].append(
                     {"page": "courses", "viewport": label, "layout": await layout()}
                 )
                 await screenshot("courses-" + label)
                 for course in content.courses:
-                    await navigate("/course.html?slug=" + course.slug)
+                    await navigate("/course?slug=" + course.slug)
                     await wait(
                         "document.querySelectorAll('.catalog-lesson-list a').length === 10"
                     )
@@ -139,7 +139,7 @@ async def run(args):
                         "'.catalog-lesson-list a')).map(a=>a.getAttribute('href'))"
                     )
                     assert links == [
-                        "/lesson.html?slug=" + lesson.slug for lesson in course.lessons
+                        "/lesson?slug=" + lesson.slug for lesson in course.lessons
                     ]
                     report["checks"].append(
                         {

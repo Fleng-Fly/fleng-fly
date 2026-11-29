@@ -30,7 +30,7 @@ function lessonItem(lesson, progress, index) {
   );
   if (complete || progress.testFinishedAt) {
     const results = el('a', 'catalog-result-link', t('completion.viewResults'));
-    results.href = `/lesson.html?slug=${encodeURIComponent(lesson.slug)}&view=results`;
+    results.href = `/lesson?slug=${encodeURIComponent(lesson.slug)}&view=results`;
     results.setAttribute('aria-label', `${results.textContent}: ${lesson.title}`);
     meta.append(results);
   }
@@ -40,7 +40,7 @@ function lessonItem(lesson, progress, index) {
     `catalog-button${started && !complete ? '' : ' is-secondary'}`,
     complete ? t('catalog.reviewLesson') : started ? t('catalog.continueLesson') : t('catalog.startLesson'),
   );
-  link.href = `/lesson.html?slug=${encodeURIComponent(lesson.slug)}`;
+  link.href = `/lesson?slug=${encodeURIComponent(lesson.slug)}`;
   link.setAttribute('aria-label', `${link.textContent}: ${lesson.title}`);
   item.append(number, copy, link);
   return item;
@@ -62,7 +62,7 @@ function renderCourse(course, current, lessonsProgress, recommendation) {
   const breadcrumb = el('nav', 'breadcrumb catalog-breadcrumb');
   breadcrumb.setAttribute('aria-label', t('catalog.breadcrumb'));
   const back = el('a', undefined, t('nav.courses'));
-  back.href = '/courses.html';
+  back.href = '/courses';
   const title = el('span', undefined, course.title);
   title.setAttribute('aria-current', 'page');
   const separator = el('span', undefined, '/');
@@ -77,7 +77,7 @@ function renderCourse(course, current, lessonsProgress, recommendation) {
   );
   if (/^fleng-vocabulary-(a[012]|b[12])$/.test(course.slug)) {
     const test = el('a', 'catalog-button', t('vocab.levelTest', { level: course.level }));
-    test.href = `/vocabulary.html?${new URLSearchParams({ mode: 'mixed', level: course.level })}`;
+    test.href = `/vocabulary?${new URLSearchParams({ mode: 'mixed', level: course.level })}`;
     hero.append(test);
   }
   const section = el('section', 'catalog-lessons');
@@ -127,7 +127,7 @@ async function load() {
     renderCourse(course, current, lessonsProgress, recommendation);
   } catch (error) {
     if (error.status === 401) {
-      window.location.replace('/login.html');
+      window.location.replace('/login');
       return;
     }
     if (error.status === 404) {

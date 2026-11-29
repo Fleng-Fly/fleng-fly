@@ -88,8 +88,8 @@ test('every backend course renders once in backend order with its own level and 
   const many = data();
   many.courses.push({ title: 'Imported later', slug: 'later', level: 'C1', lessonsTotal: 7, lessonsCompleted: 0, completionPercent: 0 });
   const app = await page({ data: many });
-  const links = app.target.all('a').filter(a => a.href.startsWith('/course.html'));
-  assert.deepEqual(links.map(a => a.href), many.courses.map(c => `/course.html?slug=${c.slug}`));
+  const links = app.target.all('a').filter(a => a.href.startsWith('/course'));
+  assert.deepEqual(links.map(a => a.href), many.courses.map(c => `/course?slug=${c.slug}`));
   assert.equal(app.target.all('progress').length, many.courses.length);
   const text = app.target.textContent;
   for (const value of ['B1', 'A0', 'C1', 'Imported later', '0 of 7']) assert.ok(text.includes(value), value);
@@ -102,7 +102,7 @@ test('new user keeps real zero metrics and gets a lesson action', async () => {
   assert.ok(app.target.textContent.includes('Your progress starts here'));
   assert.ok(app.target.textContent.includes('No published courses'));
   assert.ok(app.target.textContent.includes('Total XP 0'));
-  assert.ok(app.target.all('a').some(a => a.href === '/courses.html'));
+  assert.ok(app.target.all('a').some(a => a.href === '/courses'));
 });
 
 test('loading has no made-up metrics; error retries and session errors redirect', async () => {
@@ -119,7 +119,7 @@ test('loading has no made-up metrics; error retries and session errors redirect'
   assert.equal(app.calls(), 2);
   assert.equal(app.sessions(), 1);
   const auth = await page({ failure: { status: 401 } });
-  assert.equal(auth.window.redirect, '/login.html');
+  assert.equal(auth.window.redirect, '/login');
   assert.equal((await page({ noSession: true })).calls(), 0);
 });
 
@@ -137,7 +137,7 @@ test('untrusted course labels remain text, links are encoded', async () => {
   const app = await page({ data: unsafe });
   assert.ok(app.target.textContent.includes(unsafe.courses[0].title));
   assert.equal(app.target.all('img').length, 0);
-  assert.equal(app.target.all('a')[0].href, '/course.html?slug=a%26next%3D%2Fother');
+  assert.equal(app.target.all('a')[0].href, '/course?slug=a%26next%3D%2Fother');
 });
 
 test('session end discards an outstanding response and BFCache reloads', async () => {
@@ -145,7 +145,7 @@ test('session end discards an outstanding response and BFCache reloads', async (
   const pending = new Promise(done => { resolve = done; });
   const app = await page({ pending });
   app.events['fleng:session-ended']();
-  assert.equal(app.window.redirect, '/login.html');
+  assert.equal(app.window.redirect, '/login');
   resolve(data()); await tick();
   assert.ok(app.target.textContent.includes('Your progress is private'));
   assert.equal(app.target.all('progress').length, 0);

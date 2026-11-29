@@ -89,6 +89,10 @@ npm run dev              # sets up a missing venv, prepares SQLite, starts FastA
 
 Open http://localhost:3001. The UI is served at `/`; all API routes live under
 http://localhost:3001/api/v1.
+Pages use clean URLs (http://127.0.0.1:3001/dashboard, `/courses`, `/progress`,
+`/settings`, `/lesson?slug=…`); legacy `/<page>.html` URLs answer 301 to the clean
+path. The same FastAPI `WebsiteFiles` mount does this, so direct navigation and
+refresh work without a second dev server (`docs/frontend.md`, "Clean page URLs").
 
 `npm run dev` runs `scripts/dev.mjs`: set up a missing venv, run `app.db.prepare`,
 then start uvicorn. Local SQLite upgrades to Alembic head and gets demo content

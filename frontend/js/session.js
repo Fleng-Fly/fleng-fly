@@ -23,7 +23,7 @@ export async function loadSession({ throwOnUnavailable = false } = {}) {
 export async function requireSession(options) {
   const user = await loadSession(options);
   if (!user) {
-    window.location.replace('/login.html');
+    window.location.replace('/login');
     return null;
   }
   return user;
@@ -37,7 +37,7 @@ export async function requireSession(options) {
 export async function redirectIfSignedIn() {
   const user = await loadSession();
   if (user) {
-    window.location.replace('/dashboard.html');
+    window.location.replace('/dashboard');
     return user;
   }
   document.documentElement.classList.remove('session-pending');

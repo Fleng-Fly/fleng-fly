@@ -33,9 +33,9 @@ export function renderMessage(container, title, message, onRetry) {
 }
 
 const NAV_ITEMS = [
-  { href: '/index.html', key: 'home', label: 'nav.home', signedInOnly: false, guestOnly: true },
-  { href: '/courses.html', key: 'courses', label: 'nav.courses', signedInOnly: true },
-  { href: '/dashboard.html', key: 'dashboard', label: 'nav.dashboard', signedInOnly: true },
+  { href: '/', key: 'home', label: 'nav.home', signedInOnly: false, guestOnly: true },
+  { href: '/courses', key: 'courses', label: 'nav.courses', signedInOnly: true },
+  { href: '/dashboard', key: 'dashboard', label: 'nav.dashboard', signedInOnly: true },
 ];
 
 /**
@@ -51,7 +51,7 @@ export async function mountHeader(active = '', user) {
   const inner = el('div', 'container header-inner');
 
   const brand = el('a', 'brand');
-  brand.href = '/index.html';
+  brand.href = '/';
   brand.append(el('span', 'brand-mark', '✦'), el('span', 'brand-name', 'Fleng'));
 
   const nav = el('nav', 'nav');
@@ -73,7 +73,7 @@ export async function mountHeader(active = '', user) {
   }
   signedIn = Boolean(current);
   // The logo leads to the learner's home: the dashboard when signed in.
-  if (current) brand.href = '/dashboard.html';
+  if (current) brand.href = '/dashboard';
   if (current) await applyUserLanguage(current);
 
   for (const item of NAV_ITEMS) {
@@ -101,7 +101,7 @@ export async function mountHeader(active = '', user) {
       try {
         await logoutRequest();
         setAccessToken(null);
-        window.location.href = '/index.html';
+        window.location.href = '/';
       } catch {
         logoutError.textContent = t('auth.logoutFailed');
         logoutError.classList.remove('hidden');
@@ -112,10 +112,10 @@ export async function mountHeader(active = '', user) {
   } else {
     const login = el('a', 'btn btn-ghost btn-sm', t('auth.login'));
     login.dataset.i18n = 'auth.login';
-    login.href = '/login.html';
+    login.href = '/login';
     const signup = el('a', 'btn btn-primary btn-sm', t('auth.signup'));
     signup.dataset.i18n = 'auth.signup';
-    signup.href = '/register.html';
+    signup.href = '/register';
     authArea.append(login, signup);
   }
 

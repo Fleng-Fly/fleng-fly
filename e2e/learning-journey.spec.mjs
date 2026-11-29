@@ -8,13 +8,13 @@ const COURSE = { slug: 'english-foundations', title: 'English Foundations' };
 const LESSON = { title: 'Greetings and introductions', question: 'Complete the greeting' };
 
 const PRIVATE_PAGES = [
-  '/dashboard.html',
-  '/courses.html',
-  `/course.html?slug=${COURSE.slug}`,
-  '/lesson.html?slug=greetings-and-introductions',
-  '/settings.html',
-  '/vocabulary.html',
-  '/leaderboard.html',
+  '/dashboard',
+  '/courses',
+  `/course?slug=${COURSE.slug}`,
+  '/lesson?slug=greetings-and-introductions',
+  '/settings',
+  '/vocabulary',
+  '/leaderboard',
 ];
 
 function newLearner() {
@@ -27,19 +27,19 @@ function newLearner() {
 }
 
 async function registerThroughUi(page, learner) {
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.getByLabel('Display name').fill(learner.name);
   await page.getByLabel('Email', { exact: true }).fill(learner.email);
   await page.getByLabel('Password').fill(learner.password);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/dashboard\.html$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.locator('#dashboard-level')).toContainText('XP');
 }
 
 async function logOutFromWorkspace(page) {
   await page.locator('#profile-toggle').click();
   await page.locator('#profile-logout').click();
-  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 }
 
 // Reads server state through the page's own authenticated API client (no mocking).
@@ -47,14 +47,14 @@ const myProgress = (page) =>
   page.evaluate(async () => (await import('/js/api.js')).getMyProgress());
 
 async function startFirstLesson(page) {
-  await page.goto('/courses.html');
+  await page.goto('/courses');
   const card = page.locator('.catalog-card', { hasText: COURSE.title });
   await card.getByRole('link', { name: /Start Course|Continue Course|Review Course/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/course\\.html\\?slug=${COURSE.slug}$`));
+  await expect(page).toHaveURL(new RegExp(`/course\\?slug=${COURSE.slug}$`));
   await page
     .getByRole('link', { name: new RegExp(`(Start|Continue|Review) Lesson: ${LESSON.title}`) })
     .click();
-  await expect(page).toHaveURL(/\/lesson\.html\?slug=greetings-and-introductions$/);
+  await expect(page).toHaveURL(/\/lesson\?slug=greetings-and-introductions$/);
   await expect(page.locator('#lesson-title')).toHaveText(LESSON.title);
 }
 
@@ -81,7 +81,7 @@ test.describe('account', () => {
     await registerThroughUi(page, learner);
     await expect(page.locator('#dashboard-level')).toContainText('0 XP');
     await page.reload();
-    await expect(page).toHaveURL(/\/dashboard\.html$/);
+    await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.locator('#profile-short-name')).not.toHaveText('Account');
   });
 
@@ -90,13 +90,13 @@ test.describe('account', () => {
     await registerThroughUi(page, learner);
     const other = await browser.newContext({ baseURL });
     const second = await other.newPage();
-    await second.goto('/register.html');
+    await second.goto('/register');
     await second.getByLabel('Display name').fill('Someone else');
     await second.getByLabel('Email', { exact: true }).fill(learner.email);
     await second.getByLabel('Password').fill(learner.password);
     await second.getByRole('button', { name: 'Create account' }).click();
     await expect(second.locator('#form-error')).toBeVisible();
-    await expect(second).toHaveURL(/\/register\.html$/);
+    await expect(second).toHaveURL(/\/register$/);
     await other.close();
   });
 
@@ -105,16 +105,16 @@ test.describe('account', () => {
     await registerThroughUi(page, learner);
     await logOutFromWorkspace(page);
 
-    await page.goto('/login.html');
+    await page.goto('/login');
     await page.getByLabel('Email', { exact: true }).fill(learner.email);
     await page.getByLabel('Password').fill('definitely-the-wrong-password');
     await page.getByRole('button', { name: 'Log in' }).click();
     await expect(page.locator('#form-error')).toBeVisible();
-    await expect(page).toHaveURL(/\/login\.html$/);
+    await expect(page).toHaveURL(/\/login$/);
 
     await page.getByLabel('Password').fill(learner.password);
     await page.getByRole('button', { name: 'Log in' }).click();
-    await expect(page).toHaveURL(/\/dashboard\.html$/);
+    await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.locator('#dashboard-level')).toContainText('XP');
   });
 });
@@ -124,7 +124,7 @@ test.describe('catalog and lesson', () => {
     page,
   }) => {
     await registerThroughUi(page, newLearner());
-    await page.goto('/courses.html');
+    await page.goto('/courses');
 
     // Cards must match what the real API publishes.
     const published = await page.evaluate(async () => (await import('/js/api.js')).listCourses());
@@ -180,9 +180,9 @@ test.describe('exercise, progress and XP', () => {
     expect((await myProgress(page)).xp).toBe(1);
 
     // The same total is visible on the dashboard and the course page.
-    await page.goto('/dashboard.html');
+    await page.goto('/dashboard');
     await expect(page.locator('#dashboard-level')).toContainText('1 XP');
-    await page.goto(`/course.html?slug=${COURSE.slug}`);
+    await page.goto(`/course?slug=${COURSE.slug}`);
     await expect(page.locator('.catalog-lesson').first()).toContainText('In Progress');
   });
 
@@ -228,11 +228,11 @@ test.describe('exercise, progress and XP', () => {
 test.describe('logout and private pages', () => {
   test('after logging out every private page redirects to the login page', async ({ page }) => {
     await registerThroughUi(page, newLearner());
-    await page.goto('/courses.html');
+    await page.goto('/courses');
     await expect(page.locator('.catalog-card').first()).toBeVisible();
     await page.locator('#profile-toggle').click();
     await page.locator('#profile-logout').click();
-    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
 
     // The server no longer knows this session, not just the page.
     expect((await page.request.get('/api/v1/users/me')).status()).toBe(401);
@@ -240,7 +240,7 @@ test.describe('logout and private pages', () => {
 
     for (const path of PRIVATE_PAGES) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(/\/login\.html$/);
+      await expect(page, path).toHaveURL(/\/login$/);
     }
   });
 
@@ -252,7 +252,7 @@ test.describe('logout and private pages', () => {
     const page = await context.newPage();
     for (const path of PRIVATE_PAGES) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(/\/login\.html$/);
+      await expect(page, path).toHaveURL(/\/login$/);
     }
     for (const path of ['/api/v1/users/me', '/api/v1/progress/me']) {
       expect((await context.request.get(path)).status(), path).toBe(401);

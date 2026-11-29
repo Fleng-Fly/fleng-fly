@@ -37,7 +37,7 @@ function recommendationNote() {
   const note = el('p', 'catalog-recommendation');
   note.append(el('strong', undefined, t('catalog.recommendedTitle')), ' ', t('catalog.recommendedText'), ' ');
   const link = el('a', undefined, t('catalog.viewResult'));
-  link.href = '/placement-test.html';
+  link.href = '/placement-test';
   note.append(link);
   return note;
 }
@@ -67,7 +67,7 @@ function courseCard(course) {
     'catalog-button',
     completed ? t('catalog.reviewCourse') : current.lessonsStarted > 0 ? t('catalog.continueCourse') : t('catalog.startCourse'),
   );
-  link.href = `/course.html?slug=${encodeURIComponent(course.slug)}`;
+  link.href = `/course?slug=${encodeURIComponent(course.slug)}`;
   link.setAttribute('aria-label', `${link.textContent}: ${course.title}`);
   card.append(link);
   return card;
@@ -137,7 +137,7 @@ async function load() {
   } catch (error) {
     loaded = false;
     if (error.status === 401) {
-      window.location.replace('/login.html');
+      window.location.replace('/login');
       return;
     }
     catalogMessage(container, t('catalog.loadCoursesFailed'), describeApiError(error), load);

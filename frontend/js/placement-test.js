@@ -87,7 +87,7 @@ function renderResult() {
   const courses = el('ul');
   for (const course of attempt.recommendedCourses) {
     const link = el('a', 'btn btn-primary', t('pt.startCourse', { title: course.title, level: course.level }));
-    link.href = `/course.html?slug=${encodeURIComponent(course.slug)}`;
+    link.href = `/course?slug=${encodeURIComponent(course.slug)}`;
     const item = el('li'); item.append(link); courses.append(item);
   }
   extra.append(courses);
@@ -141,7 +141,7 @@ function renderResult() {
       : undefined,
     backToCourses: true,
     continueLearning: attempt.recommendedCourses[0]
-      ? `/course.html?slug=${encodeURIComponent(attempt.recommendedCourses[0].slug)}` : undefined,
+      ? `/course?slug=${encodeURIComponent(attempt.recommendedCourses[0].slug)}` : undefined,
     extra: attempt.practice ? undefined : extra,
   }).focus();
 }

@@ -50,7 +50,7 @@ async function page({ resume = false, unavailable = false, history: rows = null,
     },
   };
   const context = vm.createContext({ document: { getElementById: node, querySelectorAll: (selector) => selector === '#placement-levels li' ? levels : [] }, URL, URLSearchParams,
-    location: { href: `https://fleng.test/placement-test.html${resume ? '?attempt=resume-id' : ''}`, search: resume ? '?attempt=resume-id' : '' },
+    location: { href: `https://fleng.test/placement-test${resume ? '?attempt=resume-id' : ''}`, search: resume ? '?attempt=resume-id' : '' },
     history: { replaceState: (_a, _b, url) => urls.push(String(url)) },
   });
   const module = new vm.SourceTextModule(await readFile('frontend/js/placement-test.js', 'utf8'), { context });
@@ -101,7 +101,7 @@ test('start, autosave, server result, review and retake use only placement endpo
   assert.equal(app.node('placement-result').hidden, false);
   assert.match(app.node('placement-result').textContent, /Not certified/);
   assert.match(app.node('placement-result').textContent, /Explanation after completion/);
-  assert.equal(app.node('placement-result').querySelectorAll('a')[0].href, '/course.html?slug=real-course');
+  assert.equal(app.node('placement-result').querySelectorAll('a')[0].href, '/course?slug=real-course');
   await app.click('placement-start');
   assert.equal(app.node('placement-result').hidden, true);
   assert.equal(app.node('placement-skip').disabled, false);

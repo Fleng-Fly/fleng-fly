@@ -28,7 +28,7 @@ form.addEventListener('submit', async (event) => {
   try {
     const result = await login(form.email.value.trim(), form.password.value);
     setAccessToken(result.accessToken);
-    window.location.href = '/dashboard.html';
+    window.location.href = '/dashboard';
   } catch (error) {
     errorBox.textContent = describeApiError(error);
     errorBox.classList.remove('hidden');

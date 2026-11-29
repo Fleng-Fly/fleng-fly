@@ -487,3 +487,13 @@ the SHA). Next: A1 lessons 11–15, then A2, B1, B2 per `docs/curriculum-expansi
 ## Reading practice
 
 - Completed: browser-based A0–B2 reading practice with 30 passages and local progress.
+- Completed: editorial reading view (readable column, article header, reading progress line, persisted text size controls, final test CTA). Next: optional structured headings/callouts would need a content-model change first.
+
+## Clean page URLs — 2026-11-29
+
+- Completed: all 17 pages use extensionless URLs (`/dashboard`, `/lesson?slug=…`); legacy
+  `/<page>.html` answers 301 to the clean path (query kept). FastAPI `WebsiteFiles` serves
+  local dev and Render; `netlify.toml` mirrors the rules. Internal links, JS redirects and
+  backend redirects use clean URLs. Convention: `docs/frontend.md` ("Clean page URLs").
+- Blocked/external: live Netlify behaviour must be checked after the next deploy (commands in
+  `docs/deployment.md`); only a local simulation of the rules was run.

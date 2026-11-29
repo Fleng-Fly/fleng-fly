@@ -1,0 +1,192 @@
+/* Reading-only styles: editorial reader column for /reading.html?text=<id>. */
+.reading-page #reading-player.is-reader {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.reading-article {
+  --reading-scale: 1;
+  --reading-size: calc(clamp(1.0625rem, 1rem + 0.25vw, 1.125rem) * var(--reading-scale));
+  margin-bottom: 2.5rem;
+}
+
+/* Header */
+.reading-header {
+  padding-bottom: 1.5rem;
+}
+.reading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0 0 1rem;
+  color: var(--fleng-muted);
+  font-size: 0.8rem;
+}
+.reading-page .reading-title {
+  max-width: 24ch;
+  margin: 0;
+  color: #f7f2ff;
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.reading-page .reading-subtitle {
+  margin: 0.6rem 0 0;
+  color: #cbbfdc;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.reading-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+.reading-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.15rem;
+  color: var(--fleng-lilac);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(191, 64, 250, 0.55);
+  text-underline-offset: 0.3em;
+}
+.reading-jump:hover {
+  text-decoration-color: var(--fleng-pink);
+}
+.reading-size {
+  display: inline-flex;
+  border: 1px solid var(--fleng-border);
+  border-radius: 0.7rem;
+  background: var(--fleng-surface);
+  overflow: hidden;
+}
+.reading-page .reading-size-button {
+  min-width: 3rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 0;
+  background: transparent;
+  color: var(--fleng-lilac);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.reading-size-button + .reading-size-button {
+  border-left: 1px solid var(--fleng-border);
+}
+.reading-size-button:first-child {
+  font-size: 0.75rem;
+}
+.reading-size-button:last-child {
+  font-size: 1rem;
+}
+.reading-size-button:hover:not([aria-disabled='true']) {
+  background: rgba(191, 64, 250, 0.12);
+}
+.reading-size-button[aria-disabled='true'] {
+  color: #9a8bb0;
+  cursor: default;
+}
+.reading-size-button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 0.6rem;
+}
+
+/* Progress: doubles as the header rule, then sticks to the viewport top while reading. */
+.reading-progress {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 3px;
+  margin-bottom: 2.25rem;
+  background: var(--fleng-border);
+}
+.reading-progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7630d5, var(--fleng-pink));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+
+/* Body */
+.reading-body {
+  font-size: var(--reading-size);
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+/* .reading-page outranks lesson.css `.lesson-page p { color: muted }`. */
+.reading-page .reading-body p {
+  margin: 0 0 1.35em;
+  color: #e4dcf1;
+}
+.reading-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* End-of-article call to action */
+.reading-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: 2.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--fleng-border);
+}
+.reading-page .reading-end-title {
+  margin: 0 0 0.3rem;
+  color: #f7f2ff;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.reading-end-detail {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--fleng-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.reading-end .lesson-button {
+  min-height: 2.9rem;
+  padding-inline: 1.4rem;
+  font-size: 0.9rem;
+}
+#reading-test:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .reading-toolbar {
+    justify-content: space-between;
+  }
+  .reading-progress {
+    margin-bottom: 1.75rem;
+  }
+  .reading-body {
+    line-height: 1.75;
+  }
+  .reading-end {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .reading-end .lesson-button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress > span {
+    transition: none;
+  }
+}

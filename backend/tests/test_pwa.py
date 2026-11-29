@@ -10,26 +10,26 @@ async def test_install_manifest_and_icons(client: AsyncClient) -> None:
 
 
 async def test_install_and_offline_routes(client: AsyncClient) -> None:
-    for path in ("/install.html", "/offline.html", "/sw.js", "/js/pwa.js"):
+    for path in ("/install", "/offline", "/sw.js", "/js/pwa.js"):
         response = await client.get(path)
         assert response.status_code == 200, path
     worker = await client.get("/sw.js")
     assert "javascript" in worker.headers["content-type"]
     for path in (
         "/",
-        "/login.html",
-        "/register.html",
-        "/dashboard.html",
-        "/lesson.html",
-        "/courses.html",
-        "/course.html",
-        "/leaderboard.html",
-        "/settings.html",
-        "/install.html",
+        "/login",
+        "/register",
+        "/dashboard",
+        "/lesson",
+        "/courses",
+        "/course",
+        "/leaderboard",
+        "/settings",
+        "/install",
     ):
         page = await client.get(path)
         assert 'href="/manifest.webmanifest"' not in page.text, path
-        if path != "/install.html":
+        if path != "/install":
             assert 'src="/js/pwa.js"' in page.text, path
     api = await client.get("/api/v1/nonexistent")
     assert api.status_code == 404

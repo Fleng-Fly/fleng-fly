@@ -47,7 +47,7 @@ async function load({ user, providers = { google: true }, search = '', error } =
 test('signed-in visitors of entry pages go straight to the dashboard without revealing the page', async () => {
   const { session, root, location } = await load({ user: { email: 'a@b.co' } });
   assert.ok(await session.redirectIfSignedIn());
-  assert.equal(location.replaced, '/dashboard.html');
+  assert.equal(location.replaced, '/dashboard');
   assert.ok(root.classList.contains('session-pending'));
 });
 

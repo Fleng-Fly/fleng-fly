@@ -37,7 +37,7 @@ function courseRow(course) {
   const name = el('div', 'progress-course-name');
   if (typeof course.level === 'string' && course.level) name.append(el('span', 'progress-course-level', course.level));
   const link = el('a', undefined, course.title);
-  link.href = `/course.html?slug=${encodeURIComponent(course.slug)}`;
+  link.href = `/course?slug=${encodeURIComponent(course.slug)}`;
   name.append(link);
   heading.append(name, el('span', 'progress-course-percent', `${number.format(course.completionPercent)}%`));
   const bar = el('progress');
@@ -84,7 +84,7 @@ function render(data) {
     empty.append(el('h2', undefined, t('progress.emptyTitle')),
       el('p', 'dashboard-muted', t('progress.emptyText')));
     const link = el('a', 'dashboard-text-button', t('dashboard.browse'));
-    link.href = '/courses.html';
+    link.href = '/courses';
     empty.append(link);
     target.append(empty);
   }
@@ -142,7 +142,7 @@ async function load() {
   } catch (error) {
     if (request !== generation) return;
     if (error.status === 401) {
-      window.location.replace('/login.html');
+      window.location.replace('/login');
       return;
     }
     message(t('progress.unavailable'), describeApiError(error), true);
@@ -164,7 +164,7 @@ function clear() {
 }
 window.addEventListener('fleng:session-ended', () => {
   clear();
-  window.location.replace('/login.html');
+  window.location.replace('/login');
 });
 window.addEventListener('pagehide', clear);
 window.addEventListener('pageshow', (event) => { if (event.persisted) load(); });

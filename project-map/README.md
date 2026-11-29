@@ -41,8 +41,8 @@ Implemented and verified:
   types (`single_choice`, `text`, `self_check`), server-side grading, once-only
   XP, and server-derived lesson/course progress on `/progress/me`.
 - A static HTML/CSS/JS frontend (`frontend/`) served by the same FastAPI app:
-  `/index.html`, `/login.html`, `/register.html`, `/dashboard.html`,
-  `/courses.html`, `/course.html`, `/lesson.html`, `/settings.html`. In-memory
+  `/`, `/login`, `/register`, `/dashboard`,
+  `/courses`, `/course`, `/lesson`, `/settings`. In-memory
   access token, automatic refresh, `requireSession` redirect guard, and a live
   shared public navigation.
 

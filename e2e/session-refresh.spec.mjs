@@ -4,12 +4,12 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 async function register(page) {
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.getByLabel('Display name').fill('Refresh E2E');
   await page.getByLabel('Email', { exact: true }).fill(`refresh-${randomUUID()}@example.com`);
   await page.getByLabel('Password').fill('e2e-correct-horse-battery');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/dashboard\.html$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.waitForLoadState('networkidle');
 }
 
@@ -24,21 +24,21 @@ test('a refresh response lost after the server rotated the token does not end th
     await page.context().addCookies(before); // the browser never stored the new cookie
     await route.abort('failed');
   });
-  await page.goto('/dashboard.html');
+  await page.goto('/dashboard');
   await page.waitForTimeout(500);
   await page.unroute('**/api/v1/auth/refresh');
   expect(await stillSignedIn(page)).toBe(true);
-  await page.goto('/dashboard.html');
-  await expect(page).toHaveURL(/\/dashboard\.html$/);
+  await page.goto('/dashboard');
+  await expect(page).toHaveURL(/\/dashboard$/);
 });
 
 test('leaving the dashboard while its refresh is in flight keeps the learner signed in', async ({ page }) => {
   test.setTimeout(120_000);
   await register(page);
   for (let round = 0; round < 10; round++) {
-    for (const path of ['/', '/index.html', '/login.html', '/register.html']) {
+    for (const path of ['/', '/index.html', '/login', '/register', '/login.html']) {
       await page.goto(path);
-      await expect(page, `${path} (round ${round})`).toHaveURL(/\/dashboard\.html$/);
+      await expect(page, `${path} (round ${round})`).toHaveURL(/\/dashboard$/);
     }
   }
   expect(await stillSignedIn(page)).toBe(true);

@@ -1,6 +1,6 @@
 # Authentication flow
 
-Login/register return JWT/user JSON and set a refresh cookie. Page code stores the access token in api.js module memory; JavaScript cannot read the HttpOnly cookie. On reload loadSession requests /users/me; a protected 401 triggers a shared refresh and one retry. requireSession redirects absent identity to /login.html.
+Login/register return JWT/user JSON and set a refresh cookie. Page code stores the access token in api.js module memory; JavaScript cannot read the HttpOnly cookie. On reload loadSession requests /users/me; a protected 401 triggers a shared refresh and one retry. requireSession redirects absent identity to /login.
 
 loadSession({throwOnUnavailable:true}) can distinguish network/service failure from 401. Default behavior clears identity on caught errors, so not all callers preserve visible session state on outages. apiFetch includes credentials and disables caching.
 

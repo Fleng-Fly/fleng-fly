@@ -124,7 +124,7 @@ def start(directory: Path, port: int) -> None:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise ValueError("This preview database is already running") from exc
-        print(f"Local draft preview: http://127.0.0.1:{port}/courses.html", flush=True)
+        print(f"Local draft preview: http://127.0.0.1:{port}/courses", flush=True)
         print(
             f"Login: {marker['reviewer_email']}\nPassword: {marker['reviewer_password']}",
             flush=True,

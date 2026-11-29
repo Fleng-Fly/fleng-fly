@@ -126,15 +126,15 @@ def main():
                 )
                 access = call("/api/v1/auth/login", login)["accessToken"]
                 for path in (
-                    "/dashboard.html",
-                    "/lesson.html",
-                    "/courses.html",
-                    "/course.html?slug=english-foundations",
+                    "/dashboard",
+                    "/lesson",
+                    "/courses",
+                    "/course?slug=english-foundations",
                     "/css/courses.css",
                     "/js/courses.js",
                     "/js/course.js",
                     "/js/catalog-ui.js",
-                    "/leaderboard.html",
+                    "/leaderboard",
                     "/css/leaderboard.css",
                     "/js/leaderboard.js",
                     "/api/v1/health/ready",
@@ -226,7 +226,7 @@ def main():
             process = start(log, production=True)
             try:
                 call("/api/v1/health/ready")
-                for path in ("/", "/dashboard.html", "/leaderboard.html", "/js/leaderboard.js"):
+                for path in ("/", "/dashboard", "/leaderboard", "/js/leaderboard.js"):
                     call(path)
                 call("/api/v1/auth/login", login, origin="https://untrusted.example", expected=403)
                 for index, origin in enumerate((env["RENDER_EXTERNAL_URL"], env["CORS_ORIGIN"])):

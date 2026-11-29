@@ -33,6 +33,29 @@ Do not select the repository root as the publish directory.
 Do not add a catch-all SPA redirect: pages are separate HTML files and unknown
 URLs and API requests must remain 404 until a backend proxy is enabled.
 
+### Clean page URLs on Netlify
+
+After the `/api/*` proxy rule, `netlify.toml` lists two rules per page (convention:
+`docs/frontend.md`, "Clean page URLs"):
+
+- `/<page>.html` → `/<page>`, `status = 301`, `force = true`. `force` is required:
+  without it the existing `.html` file shadows the rule. `/index.html` → `/` likewise.
+- `/<page>` → `/<page>.html`, `status = 200` (rewrite, URL unchanged, not forced).
+
+Netlify evaluates rules once, top to bottom, and passes query strings through, so a
+legacy URL takes one 301 hop and the rewrite never re-enters the redirect. Netlify
+placeholders cannot match `name.html` inside one segment, so rules are explicit per
+page; `scripts/test-clean-urls.mjs` checks the file against `frontend/*.html` and
+simulates that rule order. The `/api/*` proxy, assets, headers and build settings are
+unchanged. **Live Netlify behaviour is unverified** until after the next deploy:
+
+```sh
+curl -sI https://fleng.netlify.app/dashboard            # 200
+curl -sI 'https://fleng.netlify.app/lesson.html?slug=x' # 301, Location: /lesson?slug=x
+curl -sI https://fleng.netlify.app/js/api.js            # 200
+curl -sI https://fleng.netlify.app/unknown-page         # 404
+```
+
 Only files inside `frontend/` are publishable. Backend sources, migrations,
 tests, SQLite files, `.env` files (including example templates), `AGENTS.md`,
 documentation, plans, project maps, Git metadata, logs and local configuration
@@ -74,7 +97,8 @@ directory and repeat against the deployed Netlify URL after the user deploys:
 
 | Expected status | Paths |
 | --- | --- |
-| 200 | `/`, `/index.html`, `/courses.html`, `/dashboard.html`, existing `/css/*.css` and `/js/*.js` assets |
+| 301 | `/index.html` → `/`, `/courses.html` → `/courses`, `/lesson.html?slug=x` → `/lesson?slug=x` |
+| 200 | `/`, `/courses`, `/dashboard`, `/lesson?slug=x`, existing `/css/*.css` and `/js/*.js` assets |
 | 404 | `/unknown-page`, `/api/v1/health`, `/backend/app/core/config.py`, `/backend/data/fleng.db`, `/AGENTS.md`, `/.env`, `/.env.production`, `/.env.example`, `/.env.production.example`, `/docs/deployment.md`, `/plans/roadmap.md`, `/project-map/architecture.md`, `/tests/`, `/backend/alembic/env.py`, `/.git/config` |
 
 Inspect the Netlify deploy file list: it must contain only the frontend tree.
@@ -255,7 +279,7 @@ checkout: do not enable public reset email until a usable `RESET_URL` is provide
 - Startup fails in production if the static frontend directory is missing.
   If deploying it elsewhere, supply `FRONTEND_DIR` as an absolute path.
 
-After deployment, check readiness, `/`, `/login.html`, `/leaderboard.html`, CSS
+After deployment, check readiness, `/`, `/login`, `/leaderboard`, CSS
 and JS. Register/login; reload a protected page to exercise cookie refresh;
 complete a lesson; check Dashboard XP, streak and Leaderboard; test logout and
 that an untrusted Origin is rejected. Test the AI SSE path if enabled. Confirm

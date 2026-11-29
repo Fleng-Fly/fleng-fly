@@ -214,7 +214,7 @@ async function load() {
     render(await getLeaderboard());
   } catch (error) {
     if (error.status === 401) {
-      window.location.replace('/login.html');
+      window.location.replace('/login');
       return;
     }
     message(t('lb.unavailable'), describeApiError(error), true);

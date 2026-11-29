@@ -31,7 +31,7 @@ async function settingsPage({ api = {}, google = false, search = '' } = {}) {
   const node = (id) => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
   const calls = [];
   const assigned = [];
-  const location = { search, hash: '', pathname: '/settings.html', assign: (url) => assigned.push(url), replace: () => {} };
+  const location = { search, hash: '', pathname: '/settings', assign: (url) => assigned.push(url), replace: () => {} };
   const record = (name, impl) => async (...args) => { calls.push([name, ...args]); return impl ? impl(...args) : undefined; };
   const values = {
     './api.js': {
@@ -142,7 +142,7 @@ test('logout clears the client token and redirects; a failure keeps the page usa
   await app.node('settings-logout').events.click();
   assert.deepEqual(named(app.calls, 'logout').length, 1);
   assert.deepEqual(named(app.calls, 'setAccessToken'), [['setAccessToken', null]]);
-  assert.deepEqual([...app.assigned], ['/login.html']);
+  assert.deepEqual([...app.assigned], ['/login']);
 
   const failing = await settingsPage({ api: { logout: async () => { throw new Error('Network'); } } });
   await failing.node('settings-logout').events.click();
@@ -161,7 +161,7 @@ test('changing the language saves only the language and applies it', async () =>
 
 test('the shared sidebar links Reading and the core sections', async () => {
   const workspace = await readFile('frontend/js/workspace.js', 'utf8');
-  for (const link of ['/courses.html', '/reading.html', '/progress.html', '/leaderboard.html', '/settings.html']) assert.ok(workspace.includes(`href="${link}"`), link);
+  for (const link of ['/courses', '/reading', '/progress', '/leaderboard', '/settings']) assert.ok(workspace.includes(`href="${link}"`), link);
 });
 
 test('settings fields keep the dark theme under browser autofill (Chromium and Firefox)', async () => {
