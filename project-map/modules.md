@@ -404,5 +404,5 @@ up and prepared in place; no migration or API/business-policy change is introduc
   Flutter/Android/Kotlin-inspired layout in Fleng's dark violet/lilac visual
   system (split hero collage, 3-column pillars, interactive 4-tab workspace
   preview with live sample exercise and 3D flashcard flip, 12-column bento grid,
-  A0–B2 level track, 3-step onboarding, gradient CTA banner and multi-column
+  A0–B2 level track, gradient CTA banner and multi-column
   footer) with full EN/UK `i18n` parity and signed-in CTA adaptation.

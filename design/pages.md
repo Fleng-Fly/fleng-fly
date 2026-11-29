@@ -5,7 +5,7 @@
 
 ## Public / marketing
 
-- **Landing** — split hero (value proposition, pill CTAs, floating lesson/streak/flashcard stage), 3-column feature pillars, interactive tabbed workspace preview (graded exercises, 3D flashcards, placement estimate, progress/streaks), 12-column editorial bento grid, A0–B2 level path, 3-step onboarding, closing gradient CTA banner and multi-column footer (`frontend/index.html`, `frontend/css/landing.css`, `frontend/js/home.js`). Dark violet/lilac palette with subtle cyan highlights and full EN/UK support.
+- **Landing** — split hero (value proposition, pill CTAs, floating lesson/streak/flashcard stage), 3-column feature pillars, interactive tabbed workspace preview (graded exercises, 3D flashcards, placement estimate, progress/streaks), 12-column editorial bento grid, A0–B2 level path, closing gradient CTA banner and multi-column footer (`frontend/index.html`, `frontend/css/landing.css`, `frontend/js/home.js`). Dark violet/lilac palette with subtle cyan highlights and full EN/UK support.
 - **Pricing** — plans comparison (deferred; placeholder until billing exists).
 - **Legal** — terms, privacy.
 
