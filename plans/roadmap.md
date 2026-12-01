@@ -487,7 +487,9 @@ the SHA). Next: A1 lessons 11–15, then A2, B1, B2 per `docs/curriculum-expansi
 ## Reading practice
 
 - Completed: browser-based A0–B2 reading practice with 30 passages and local progress.
-- Completed: editorial reading view (readable column, article header, reading progress line, persisted text size controls, final test CTA). Next: optional structured headings/callouts would need a content-model change first.
+- Completed: editorial reading view (readable column, article header, reading progress line, persisted text size controls, final test CTA).
+- Completed (2026-12-01): reading workspace redesign — two-column layout with a sticky side panel (progress, text size, paragraph contents, question map, test link), compact comprehension test with clear selected/correct/incorrect states, phone layout; storage format and grading unchanged. E2E: `e2e/reading-workspace.spec.mjs`.
+- Next: structured headings/callouts would need a content-model change; server-side Reading progress remains out of scope (results stay in this browser).
 
 ## Clean page URLs — 2026-11-29
 

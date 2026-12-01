@@ -378,25 +378,52 @@ not server-verified assessment: it does not award XP, update course progress,
 sync across devices, or invoke an AI provider. Existing AI modules, API,
 database and CSS are unchanged. The user interface follows existing EN/UK i18n.
 
-The reader (`?text=<id>`) is an editorial column styled by `css/reading.css`:
-an article header (level badge, estimated reading time at 130 words per
-minute, word and question counts, English title as the page `h1`, Ukrainian
-title), a centred ~42rem column (about 70–75 characters per line at the 18px
-desktop body size, 17px on small screens, line height 1.8), and a final
-"Finished reading?" call to action. The header "Go to the test ↓" link and the
-final button both point at `#reading-test` on the same page; grading is
-unchanged. Passages have no structured headings or callouts, so none are
-rendered: paragraphs are shown exactly as stored.
+The reader (`?text=<id>`) is a two-stage workspace styled by `css/reading.css`:
+the passage, then the comprehension test on the same page.
 
-A 3px progress line under the header sticks to the top of the viewport while
-reading. It shows how much of the passage has entered the viewport (0 before
-the first line appears, 1 once the last line is visible), uses a
-`requestAnimationFrame`-throttled passive scroll listener and a
-`transform: scaleX()` fill (no layout shift), and is removed through an
+- **Layout.** From 75rem (1200px) the work area has two columns, left-aligned
+  with the top bar: the main column (up to 54rem) and a side panel
+  (16–19rem). Below 75rem there is one column (up to 48rem) and the panel
+  becomes a compact block under the header (progress, text size, test link);
+  the contents and question map are left out there. A 3px progress line then
+  sticks to the top of the viewport. The global sidebar and top bar are kept.
+- **Header.** Way back to `/reading`, CEFR badge, estimated reading time (130
+  words per minute), word and question counts, English title as the page `h1`
+  and the Ukrainian title.
+- **Typography.** Body 17px on phones up to 19px on desktop, line height 1.8
+  (1.75 on phones), at most 68 characters per line, paragraphs as plain text,
+  not cards. Poppins has no Cyrillic, so the reader names system fallbacks
+  with Cyrillic (Segoe UI, system-ui, Roboto, Noto Sans).
+- **Side panel** (sticky on wide screens, at most `100vh − 7rem` tall so it
+  ends above the floating Fleng AI button; it scrolls inside when taller):
+  reading progress with a percentage and "Paragraph N of M"; text size;
+  "In this text", the passage's paragraphs by their opening words (passages
+  have no headings), highlighting the current one and linking to
+  `#reading-p-N` (the target paragraph is tinted briefly); the test summary
+  (question types, pass rule), a map of the ten questions (open, answered,
+  then correct/incorrect) linking to `#reading-q-N`, and a call to action
+  (start, continue or results) to `#reading-test`.
+- **Test.** One compact list of questions separated by rules (no card per
+  question): number badge, question type, prompt, options with letter keys.
+  True/False options sit side by side. The native radio inputs stay in the
+  keyboard order and accessibility tree. The selected option is filled with
+  the accent; after checking, the right answer is green, a wrong choice red,
+  and each question shows the verdict, the correct answer and the evidence
+  quote. A result block (score, pass message) receives focus after checking.
+  The footer shows answered count and the "Check answers" button (enabled
+  once all ten are answered), or "Try again" and "Next text →".
+- **Phones.** Options are at least 48px tall; buttons take the full width.
+  On screens up to 40rem the Fleng AI launcher shows only its mark (its name
+  stays available to assistive technology), so it covers less of the passage.
+
+Progress uses a `requestAnimationFrame`-throttled passive scroll listener and
+`transform: scaleX()` fills (no layout shift); listeners are removed through an
 `AbortController` whenever the view re-renders. Text size controls (A−, reset
 showing the current percentage, A+) step through 90/100/112/125/140% and are
 saved per browser in `fleng.reading.textSize.v1`, like the AI chat size. Limits
-use `aria-disabled` so keyboard focus is not lost.
+use `aria-disabled` so keyboard focus is not lost. Grading, the pass rule and
+the `fleng.reading.v2:<user.id>` storage format are unchanged, so existing
+drafts, results and best scores are restored as before.
 
 Run `node --test scripts/test-reading.mjs` for content structure, grading and
 restoration checks or `npm run frontend:test` for the existing frontend suite

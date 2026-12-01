@@ -1,192 +1,843 @@
-/* Reading-only styles: editorial reader column for /reading.html?text=<id>. */
-.reading-page #reading-player.is-reader {
-  max-width: 42rem;
-  margin-inline: auto;
+/* Reading workspace for /reading?text=<id>: passage + side panel, then the comprehension test.
+   Wide screens: two columns (text ~54rem, panel ~19rem), left-aligned in the work area.
+   Below 75rem: one column; the panel becomes a compact block under the header. */
+.reading-page {
+  /* Poppins has no Cyrillic: name system faces that do, so Ukrainian text renders consistently. */
+  --reading-font: Poppins, 'Segoe UI', system-ui, Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --reading-ink: #ece6f7;
+  --reading-text: #ddd5ea;
+  --reading-soft: #a99bbc;
+  --reading-line: rgba(194, 158, 248, 0.14);
+  --reading-panel: #120e22;
+  --reading-ok: #8fd3b6;
+  --reading-ok-bg: rgba(60, 150, 115, 0.12);
+  --reading-ok-line: rgba(121, 197, 167, 0.55);
+  --reading-bad: #f2a3b0;
+  --reading-bad-bg: rgba(182, 52, 77, 0.12);
+  --reading-bad-line: rgba(235, 143, 157, 0.55);
 }
-.reading-article {
-  --reading-scale: 1;
-  --reading-size: calc(clamp(1.0625rem, 1rem + 0.25vw, 1.125rem) * var(--reading-scale));
-  margin-bottom: 2.5rem;
+/* The reader lifts the catalog's width cap; the workspace below sets its own width and centres itself. */
+.reading-page .catalog-main:has(> #reading-player.is-reader) {
+  max-width: none;
+  margin-inline: 0;
 }
 
-/* Header */
-.reading-header {
-  padding-bottom: 1.5rem;
+.reading-workspace {
+  --reading-scale: 1;
+  --reading-size: calc(clamp(1.0625rem, 0.98rem + 0.35vw, 1.1875rem) * var(--reading-scale));
+  display: grid;
+  /* Up to 1200px wide: article column (≤ 52rem ≈ 832px) + side panel (260–300px), centred. */
+  grid-template-columns: minmax(0, 52rem) minmax(16.25rem, 18.75rem);
+  column-gap: clamp(1.5rem, 2vw, 2rem);
+  justify-content: center;
+  align-items: start;
+  max-width: 75rem;
+  margin-inline: auto;
+  font-family: var(--reading-font);
 }
-.reading-meta {
+.reading-workspace > :not(.reading-aside) {
+  grid-column: 1;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.reading-header {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--reading-line);
+}
+.reading-page .reading-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  margin-bottom: 1.25rem;
+  color: var(--reading-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.reading-page .reading-back:hover {
+  color: var(--fleng-lilac);
+}
+.reading-page .reading-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.9rem;
+  gap: 0.4rem 0;
   margin: 0 0 1rem;
-  color: var(--fleng-muted);
-  font-size: 0.8rem;
+  color: var(--reading-soft);
+  font-size: 0.82rem;
+}
+.reading-level {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.85rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(191, 64, 250, 0.4);
+  border-radius: 0.4rem;
+  background: rgba(191, 64, 250, 0.12);
+  color: var(--fleng-lilac);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.reading-fact + .reading-fact::before {
+  content: '·';
+  margin: 0 0.55rem;
+  color: rgba(169, 155, 188, 0.6);
 }
 .reading-page .reading-title {
-  max-width: 24ch;
+  max-width: 26ch;
   margin: 0;
   color: #f7f2ff;
-  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.6rem);
+  font-size: clamp(2rem, 1.35rem + 1.9vw, 2.85rem);
   font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.035em;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .reading-page .reading-subtitle {
-  margin: 0.6rem 0 0;
-  color: #cbbfdc;
-  font-size: 1rem;
+  margin: 0.65rem 0 0;
+  color: #c9bdda;
+  font-size: 1.05rem;
   line-height: 1.5;
 }
-.reading-toolbar {
+.reading-page .reading-notice {
+  margin: 1rem 0 0;
+  color: #ffc0cc;
+  font-size: 0.8rem;
+}
+
+/* ── Side panel ─────────────────────────────────────────────────────────── */
+.reading-aside {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  position: sticky;
+  top: 1.5rem;
+  /* Ends above the floating Fleng AI button (bottom-right); scrolls inside when taller. */
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #4b3766 transparent;
+  border: 1px solid var(--reading-line);
+  border-radius: 0.9rem;
+  background: var(--reading-panel);
+}
+.reading-aside-section {
+  padding: 1rem 1.15rem;
+}
+.reading-aside-section + .reading-aside-section {
+  border-top: 1px solid var(--reading-line);
+}
+.reading-aside-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
-  margin-top: 1.5rem;
+  gap: 0.75rem;
 }
-.reading-jump {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.15rem;
-  color: var(--fleng-lilac);
-  font-size: 0.9rem;
+.reading-page .reading-aside-title {
+  margin: 0;
+  color: var(--reading-ink);
+  font-size: 0.8rem;
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: rgba(191, 64, 250, 0.55);
-  text-underline-offset: 0.3em;
+  letter-spacing: 0.01em;
 }
-.reading-jump:hover {
-  text-decoration-color: var(--fleng-pink);
+.reading-aside-label {
+  color: var(--reading-soft);
+  font-size: 0.78rem;
 }
-.reading-size {
-  display: inline-flex;
-  border: 1px solid var(--fleng-border);
-  border-radius: 0.7rem;
-  background: var(--fleng-surface);
-  overflow: hidden;
-}
-.reading-page .reading-size-button {
-  min-width: 3rem;
-  min-height: 2.75rem;
-  padding: 0 0.8rem;
-  border: 0;
-  background: transparent;
+.reading-percent {
   color: var(--fleng-lilac);
   font-size: 0.85rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
 }
-.reading-size-button + .reading-size-button {
-  border-left: 1px solid var(--fleng-border);
+.reading-meter,
+.reading-quiz-track {
+  height: 4px;
+  margin: 0.7rem 0 0.5rem;
+  border-radius: 999px;
+  background: rgba(194, 158, 248, 0.14);
+  overflow: hidden;
 }
-.reading-size-button:first-child {
-  font-size: 0.75rem;
-}
-.reading-size-button:last-child {
-  font-size: 1rem;
-}
-.reading-size-button:hover:not([aria-disabled='true']) {
-  background: rgba(191, 64, 250, 0.12);
-}
-.reading-size-button[aria-disabled='true'] {
-  color: #9a8bb0;
-  cursor: default;
-}
-.reading-size-button:focus-visible {
-  outline-offset: -3px;
-  border-radius: 0.6rem;
-}
-
-/* Progress: doubles as the header rule, then sticks to the viewport top while reading. */
-.reading-progress {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  height: 3px;
-  margin-bottom: 2.25rem;
-  background: var(--fleng-border);
-}
-.reading-progress > span {
+.reading-meter > span,
+.reading-quiz-track > span,
+.reading-topline > span {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, #7630d5, var(--fleng-pink));
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.12s linear;
+  transition: transform 0.15s linear;
+}
+.reading-page .reading-position {
+  margin: 0;
+  color: var(--reading-soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.reading-size-row {
+  margin-top: 0.95rem;
 }
 
-/* Body */
+/* Text size control */
+.reading-size {
+  display: inline-flex;
+  border: 1px solid var(--reading-line);
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+.reading-page .reading-size-button {
+  min-width: 2.6rem;
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fleng-lilac);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.reading-size-button + .reading-size-button {
+  border-left: 1px solid var(--reading-line);
+}
+.reading-size-button:first-child {
+  font-size: 0.72rem;
+}
+.reading-size-button:last-child {
+  font-size: 0.95rem;
+}
+.reading-size-button:hover:not([aria-disabled='true']) {
+  background: rgba(191, 64, 250, 0.14);
+}
+.reading-page .reading-size-button[aria-disabled='true'] {
+  color: #7d6f92;
+  cursor: default;
+}
+.reading-size-button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Contents: the passage's paragraphs by their opening words. */
+.reading-contents-list {
+  display: grid;
+  gap: 0.1rem;
+  max-height: clamp(6rem, 100vh - 40rem, 18rem);
+  margin: 0.6rem -0.5rem 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4b3766 transparent;
+  list-style: none;
+  counter-reset: reading-paragraph;
+}
+.reading-contents-list li {
+  counter-increment: reading-paragraph;
+}
+.reading-page .reading-contents-list a {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.45rem;
+  color: var(--reading-soft);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.reading-contents-list a::before {
+  content: counter(reading-paragraph);
+  color: rgba(169, 155, 188, 0.65);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.reading-page .reading-contents-list a:hover {
+  background: rgba(191, 64, 250, 0.08);
+  color: var(--reading-ink);
+}
+.reading-page .reading-contents-list a[aria-current] {
+  background: rgba(191, 64, 250, 0.14);
+  color: #fff;
+}
+.reading-contents-list a[aria-current]::before {
+  color: var(--fleng-pink);
+}
+
+/* Test summary and question map */
+.reading-page .reading-aside-note {
+  margin: 0.4rem 0 0;
+  color: var(--reading-soft);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.reading-map {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.reading-page .reading-map-item {
+  display: grid;
+  place-items: center;
+  height: 1.9rem;
+  border: 1px solid var(--reading-line);
+  border-radius: 0.45rem;
+  color: var(--reading-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.reading-page .reading-map-item:hover {
+  border-color: rgba(191, 64, 250, 0.6);
+  color: #fff;
+}
+.reading-page .reading-map-item[data-status='answered'] {
+  border-color: rgba(191, 64, 250, 0.55);
+  background: rgba(191, 64, 250, 0.2);
+  color: #fff;
+}
+.reading-page .reading-map-item[data-status='correct'] {
+  border-color: var(--reading-ok-line);
+  background: var(--reading-ok-bg);
+  color: var(--reading-ok);
+}
+.reading-page .reading-map-item[data-status='incorrect'] {
+  border-color: var(--reading-bad-line);
+  background: var(--reading-bad-bg);
+  color: var(--reading-bad);
+}
+.reading-page .reading-aside-status {
+  margin: 0.75rem 0 0;
+  color: var(--reading-ink);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.reading-page .reading-test-link {
+  width: 100%;
+  margin-top: 0.85rem;
+}
+
+/* Narrow-screen progress line; the panel carries progress on wide screens. */
+.reading-topline {
+  display: none;
+}
+
+/* ── Passage ────────────────────────────────────────────────────────────── */
 .reading-body {
+  max-width: 68ch;
+  padding-top: 2rem;
   font-size: var(--reading-size);
   line-height: 1.8;
   overflow-wrap: break-word;
 }
 /* .reading-page outranks lesson.css `.lesson-page p { color: muted }`. */
 .reading-page .reading-body p {
-  margin: 0 0 1.35em;
-  color: #e4dcf1;
+  margin: 0 0 1.3em;
+  padding: 0.1em 0;
+  border-radius: 0.3rem;
+  color: var(--reading-text);
+  scroll-margin-top: 1.5rem;
+  transition: background-color 0.6s ease;
 }
-.reading-body p:last-child {
+.reading-page .reading-body p:last-child {
   margin-bottom: 0;
 }
+.reading-page .reading-body p:target {
+  background: rgba(191, 64, 250, 0.09);
+  box-shadow: -0.75rem 0 0 rgba(191, 64, 250, 0.09), 0.75rem 0 0 rgba(191, 64, 250, 0.09);
+}
 
-/* End-of-article call to action */
-.reading-end {
+/* ── Comprehension test ─────────────────────────────────────────────────── */
+.reading-quiz {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--reading-line);
+  scroll-margin-top: 1rem;
+}
+.reading-quiz:focus:not(:focus-visible) {
+  outline: none;
+}
+.reading-quiz-header {
+  max-width: 44rem;
+  margin-bottom: 1.4rem;
+}
+.reading-page .reading-quiz-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--fleng-pink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.reading-page .reading-quiz-title {
+  margin: 0;
+  color: #f7f2ff;
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.reading-page .reading-quiz-intro {
+  margin: 0.5rem 0 0;
+  color: var(--reading-soft);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+/* Result after checking */
+.reading-result {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-bottom: 1.4rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--reading-line);
+  border-radius: 0.8rem;
+  background: var(--reading-panel);
+}
+.reading-result:focus {
+  outline: none;
+}
+.reading-result:focus-visible {
+  outline: 2px solid var(--fleng-lilac);
+  outline-offset: 3px;
+}
+.reading-result.is-passed {
+  border-color: var(--reading-ok-line);
+  background: var(--reading-ok-bg);
+}
+.reading-result.is-failed {
+  border-color: var(--reading-bad-line);
+  background: var(--reading-bad-bg);
+}
+.reading-page .reading-result-score {
+  flex: none;
+  margin: 0;
+  font-size: 1.85rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.reading-result.is-passed .reading-result-score {
+  color: var(--reading-ok);
+}
+.reading-result.is-failed .reading-result-score {
+  color: var(--reading-bad);
+}
+.reading-page .reading-result-title {
+  margin: 0;
+  color: var(--reading-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.reading-page .reading-result-detail {
+  margin: 0.2rem 0 0;
+  color: var(--reading-text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* Questions: one list, separated by rules rather than a card per question. */
+.reading-questions {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--reading-line);
+  border-radius: 0.9rem;
+  background: var(--reading-panel);
+  list-style: none;
+}
+.reading-question {
+  padding: 0.9rem 1.25rem 1rem;
+  scroll-margin-top: 1rem;
+}
+.reading-question + .reading-question {
+  border-top: 1px solid var(--reading-line);
+}
+.reading-question fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.reading-question-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.3rem;
+  padding: 0;
+  color: var(--reading-soft);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.reading-question-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.35rem;
+  border-radius: 0.45rem;
+  background: rgba(191, 64, 250, 0.16);
+  color: #f1e7ff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.reading-question[data-status='correct'] .reading-question-number {
+  background: var(--reading-ok-bg);
+  color: var(--reading-ok);
+  box-shadow: inset 0 0 0 1px var(--reading-ok-line);
+}
+.reading-question[data-status='incorrect'] .reading-question-number {
+  background: var(--reading-bad-bg);
+  color: var(--reading-bad);
+  box-shadow: inset 0 0 0 1px var(--reading-bad-line);
+}
+.reading-page .reading-question-prompt {
+  margin: 0 0 0.6rem;
+  color: var(--reading-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.reading-options {
+  display: grid;
+  gap: 0.375rem;
+}
+.reading-options.is-binary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 26rem;
+}
+.reading-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem 0.5rem 0.55rem;
+  border: 1px solid rgba(227, 217, 252, 0.12);
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--reading-text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+/* The native radio stays in the accessibility tree and keyboard order; the key shows its state. */
+.reading-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.reading-option:hover {
+  border-color: rgba(191, 64, 250, 0.5);
+  background: rgba(191, 64, 250, 0.06);
+}
+.reading-option:has(input:focus-visible) {
+  outline: 2px solid #bf70fa;
+  outline-offset: 2px;
+}
+.reading-option-key {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid rgba(227, 217, 252, 0.22);
+  border-radius: 0.4rem;
+  color: #cdbfe0;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.reading-option-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reading-option:has(input:checked) {
+  border-color: var(--fleng-pink);
+  background: rgba(191, 64, 250, 0.13);
+  color: #fff;
+}
+.reading-option:has(input:checked) .reading-option-key {
+  border-color: var(--fleng-pink);
+  background: var(--fleng-pink);
+  color: #fff;
+}
+/* Checked test: options are read-only. The result colours outrank the :checked selection,
+   so a wrong choice reads as wrong and the right answer as right. */
+.reading-question fieldset:disabled .reading-option {
+  cursor: default;
+}
+.reading-question fieldset:disabled .reading-option:not(.is-correct, .is-incorrect) {
+  opacity: 0.6;
+}
+.reading-question fieldset:disabled .reading-option:not(.is-correct, .is-incorrect):hover {
+  border-color: rgba(227, 217, 252, 0.12);
+  background: rgba(255, 255, 255, 0.015);
+}
+.reading-question fieldset:disabled .reading-option.is-correct {
+  border-color: var(--reading-ok-line);
+  background: var(--reading-ok-bg);
+  color: #e6f7ef;
+}
+.reading-question fieldset:disabled .reading-option.is-correct .reading-option-key {
+  border-color: var(--reading-ok-line);
+  background: rgba(121, 197, 167, 0.22);
+  color: #e6f7ef;
+}
+.reading-question fieldset:disabled .reading-option.is-incorrect {
+  border-color: var(--reading-bad-line);
+  background: var(--reading-bad-bg);
+  color: #ffe6ea;
+}
+.reading-question fieldset:disabled .reading-option.is-incorrect .reading-option-key {
+  border-color: var(--reading-bad-line);
+  background: rgba(235, 143, 157, 0.22);
+  color: #ffe6ea;
+}
+
+/* Per-question feedback */
+.reading-feedback {
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.reading-page .reading-feedback-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  margin: 0;
+  color: var(--reading-text);
+}
+.reading-feedback.is-correct strong {
+  color: var(--reading-ok);
+}
+.reading-feedback.is-incorrect strong {
+  color: var(--reading-bad);
+}
+.reading-evidence {
+  margin: 0.5rem 0 0;
+  padding: 0.15rem 0 0.15rem 0.8rem;
+  border-left: 2px solid rgba(191, 64, 250, 0.45);
+}
+.reading-evidence-label {
+  display: block;
+  color: var(--reading-soft);
+  font-size: 0.72rem;
+}
+.reading-page .reading-evidence p {
+  margin: 0.1rem 0 0;
+  color: var(--reading-text);
+  font-style: italic;
+}
+
+/* Submit / next steps */
+.reading-quiz-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem 1.5rem;
-  margin-top: 2.75rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--fleng-border);
+  gap: 0.9rem 1.5rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--reading-line);
+  border-radius: 0.9rem;
+  background: var(--reading-panel);
 }
-.reading-page .reading-end-title {
-  margin: 0 0 0.3rem;
-  color: #f7f2ff;
-  font-size: 1.05rem;
-  font-weight: 600;
+.reading-quiz-summary {
+  flex: 1 1 14rem;
+  min-width: 0;
 }
-.reading-end-detail {
-  max-width: 36rem;
+.reading-page .reading-quiz-progress {
   margin: 0;
-  color: var(--fleng-muted);
+  color: var(--reading-ink);
   font-size: 0.85rem;
-  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
-.reading-end .lesson-button {
-  min-height: 2.9rem;
-  padding-inline: 1.4rem;
-  font-size: 0.9rem;
+.reading-quiz-track {
+  max-width: 18rem;
+  margin-bottom: 0;
 }
-#reading-test:focus:not(:focus-visible) {
-  outline: none;
+.reading-quiz-footer .lesson-button,
+.reading-quiz-actions .lesson-button {
+  min-height: 2.75rem;
+  padding-inline: 1.3rem;
+  font-size: 0.85rem;
+}
+.reading-quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-left: auto;
+}
+.reading-quiz.is-finished .reading-quiz-footer {
+  justify-content: flex-end;
+}
+.reading-page .reading-local {
+  margin: 0.85rem 0 0;
+  color: #9384a8;
+  font-size: 0.72rem;
 }
 
-@media (max-width: 600px) {
-  .reading-toolbar {
-    justify-content: space-between;
+/* ── One column ─────────────────────────────────────────────────────────── */
+@media (max-width: 74.99rem) {
+  .reading-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 48rem;
   }
-  .reading-progress {
-    margin-bottom: 1.75rem;
+  .reading-aside {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-top: 1.25rem;
+  }
+  /* Compact block: progress + text size on one row, then the way to the test. */
+  .reading-contents,
+  .reading-aside-test > :not(.reading-test-link, .reading-aside-status),
+  .reading-position {
+    display: none;
+  }
+  .reading-aside-progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.25rem;
+  }
+  .reading-aside-progress > .reading-aside-row:first-child {
+    grid-column: 1;
+  }
+  .reading-aside-progress > .reading-meter {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+  .reading-size-row {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+  .reading-size-row .reading-aside-label {
+    display: none;
+  }
+  .reading-aside-test {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-block: 0.85rem;
+  }
+  .reading-page .reading-aside-test .reading-aside-status {
+    margin: 0;
+  }
+  .reading-page .reading-test-link {
+    width: auto;
+    margin-top: 0;
+  }
+  .reading-topline {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: block;
+    height: 3px;
+    margin-top: 1.5rem;
+    background: var(--reading-line);
+  }
+  .reading-body {
+    padding-top: 1.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .reading-header {
+    padding-bottom: 1.35rem;
+  }
+  .reading-page .reading-back {
+    margin-bottom: 0.85rem;
+  }
+  .reading-page .reading-title {
+    font-size: clamp(1.7rem, 1.2rem + 2.4vw, 2rem);
+  }
+  .reading-page .reading-subtitle {
+    font-size: 0.98rem;
+  }
+  .reading-aside-section {
+    padding: 0.9rem 1rem;
+  }
+  .reading-aside-test {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .reading-page .reading-test-link {
+    width: 100%;
   }
   .reading-body {
     line-height: 1.75;
   }
-  .reading-end {
-    align-items: stretch;
-    flex-direction: column;
+  .reading-quiz {
+    margin-top: 2.25rem;
+    padding-top: 1.5rem;
   }
-  .reading-end .lesson-button {
-    width: 100%;
+  .reading-question {
+    padding: 1rem;
+  }
+  .reading-options.is-binary {
+    max-width: none;
+  }
+  .reading-option {
+    min-height: 3rem;
+  }
+  .reading-quiz-footer {
+    padding: 1rem;
+  }
+  .reading-quiz-footer > .lesson-button,
+  .reading-quiz-actions,
+  .reading-quiz-actions .lesson-button {
+    flex: 1 1 100%;
+  }
+  .reading-result {
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.9rem 1rem;
+  }
+  .reading-page .reading-result-score {
+    font-size: 1.5rem;
   }
 }
+
+/* Phones: the floating Fleng AI launcher keeps its name for assistive technology but shows
+   only its mark, so it covers far less of the passage and the test. */
+@media (max-width: 40rem) {
+  .reading-page .fleng-ai .ai-launcher {
+    display: inline-grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  .reading-page .fleng-ai .ai-launcher::before {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .reading-progress > span {
+  .reading-meter > span,
+  .reading-quiz-track > span,
+  .reading-topline > span,
+  .reading-option,
+  .reading-page .reading-body p {
     transition: none;
   }
 }

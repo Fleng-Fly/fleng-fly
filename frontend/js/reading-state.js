@@ -43,3 +43,27 @@ export function readingProgress(top, height, viewport) {
   if (!(height > 0)) return 1;
   return Math.min(1, Math.max(0, (viewport - top) / height));
 }
+// Index of the paragraph being read: the last one whose top has passed the reading line.
+export function currentParagraph(tops, line) {
+  let current = 0;
+  for (const [index, top] of tops.entries()) if (top <= line) current = index;
+  return current;
+}
+// Contents entry for a passage without headings: its opening words.
+export function paragraphLabel(text, words = 6) {
+  const parts = text.trim().split(/\s+/);
+  if (parts.length <= words) return parts.join(' ');
+  return `${parts.slice(0, words).join(' ').replace(/[\s,.;:!?—–-]+$/u, '')}…`;
+}
+// One question's state for the question map and cards: open/answered before checking,
+// correct/incorrect after.
+export function questionStatus(reading, state, index) {
+  const answer = state.answers[index];
+  if (state.finished) return answer === reading.questions[index].answer ? 'correct' : 'incorrect';
+  return answer === null || answer === undefined ? 'open' : 'answered';
+}
+// Dictionary key of the call to action that leads from the text to the test.
+export function testActionKey(state) {
+  if (state.finished) return 'reading.results';
+  return state.answers.some(value => value !== null) ? 'reading.resume' : 'reading.startTest';
+}

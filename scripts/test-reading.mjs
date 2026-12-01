@@ -4,6 +4,7 @@ import { READINGS, READING_LEVELS } from '../frontend/js/reading-content.js';
 import {
   gradeReading, restoreReading, readingMinutes, wordCount, restoreTextSize, stepTextSize,
   readingProgress, TEXT_SIZES, DEFAULT_TEXT_SIZE,
+  currentParagraph, paragraphLabel, questionStatus, testActionKey,
 } from '../frontend/js/reading-state.js';
 
 test('30 original texts, six per published level, with 300 valid questions and unique IDs', () => {
@@ -58,4 +59,26 @@ test('reader helpers: reading time, text size steps and scroll progress', () => 
   assert.equal(readingProgress(-100, 2000, 900), 0.5);
   assert.equal(readingProgress(-5000, 2000, 900), 1);
   assert.equal(readingProgress(0, 0, 900), 1);
+});
+test('workspace helpers: current paragraph, contents labels, question states and test action', () => {
+  assert.equal(currentParagraph([], 300), 0);
+  assert.equal(currentParagraph([400, 900, 1600], 300), 0);
+  assert.equal(currentParagraph([-800, 120, 700], 300), 1);
+  assert.equal(currentParagraph([-2000, -1200, -300], 300), 2);
+  assert.equal(paragraphLabel('My name is Mia.'), 'My name is Mia.');
+  assert.equal(paragraphLabel('When a toaster broke in Marta’s flat, she assumed'), 'When a toaster broke in Marta’s…');
+  assert.equal(paragraphLabel('One, two, three, four, five, six, seven'), 'One, two, three, four, five, six…');
+  for (const reading of READINGS) for (const text of reading.paragraphs) assert.ok(paragraphLabel(text).length <= 60);
+  const r = READINGS[0];
+  const right = r.questions[0].answer;
+  const wrong = (right + 1) % r.questions[0].options.length;
+  const draft = { answers: [right, ...Array(9).fill(null)], finished: false, best: null };
+  assert.equal(questionStatus(r, draft, 0), 'answered');
+  assert.equal(questionStatus(r, draft, 1), 'open');
+  const checked = { answers: [wrong, ...r.questions.slice(1).map(q => q.answer)], finished: true, best: 9 };
+  assert.equal(questionStatus(r, checked, 0), 'incorrect');
+  assert.equal(questionStatus(r, checked, 1), 'correct');
+  assert.equal(testActionKey({ answers: Array(10).fill(null), finished: false }), 'reading.startTest');
+  assert.equal(testActionKey(draft), 'reading.resume');
+  assert.equal(testActionKey(checked), 'reading.results');
 });

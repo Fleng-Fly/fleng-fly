@@ -487,9 +487,9 @@ up and prepared in place; no migration or API/business-policy change is introduc
 
 - `frontend/reading.html`: protected workspace catalog and reading player.
 - `frontend/js/reading-content.js`: 30 original passages, A0–B2, 300 questions.
-- `frontend/js/reading-state.js`: practice grading, validation, draft restore and pure reader helpers (reading time, text size steps, scroll progress).
-- `frontend/js/reading.js`: catalog, filters, editorial reader (header, progress line, text size controls, test CTAs), test, results and per-account browser storage.
-- `frontend/css/reading.css`: reader-only column, typography, progress line and controls.
-- `scripts/test-reading.mjs`: content/grade/restore tests.
+- `frontend/js/reading-state.js`: practice grading, validation, draft restore and pure reader helpers (reading time, text size steps, scroll progress, current paragraph, contents labels, question states, test call to action).
+- `frontend/js/reading.js`: catalog, filters, reading workspace (article header, side panel with progress, text size, paragraph contents, question map and test link), compact comprehension test, results and per-account browser storage.
+- `frontend/css/reading.css`: reading workspace layout (centred, up to 1200px: ~832px article column + 300px side panel from a 1200px viewport; one column below), typography, side panel, test list and result states, phone layout.
+- `scripts/test-reading.mjs`: content/grade/restore and workspace helper tests; `e2e/reading-workspace.spec.mjs`: browser journeys (header, text size, progress, test, local results, phones, Ukrainian).
 - Uses existing workspace, session, i18n, catalog and lesson styles; no backend or AI changes.
 - Browser-local progress is separate from server-verified XP and course completion.
