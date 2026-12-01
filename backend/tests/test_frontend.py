@@ -86,11 +86,14 @@ async def test_reading_practice_serves_static_files_and_keeps_old_api_retired(
         "/js/reading.js",
         "/js/reading-content.js",
         "/js/reading-state.js",
+        # The static reader's own stylesheet; the retired standalone reader's CSS was replaced.
+        "/css/reading.css",
     ):
         assert (await client.get(path)).status_code == 200, path
+    page = await client.get("/reading")
+    assert '<link rel="stylesheet" href="/css/reading.css" />' in page.text
     for path in (
         "/reading-article.html",
-        "/css/reading.css",
         "/api/v1/reading/articles",
         "/api/v1/reading/study-time",
     ):
