@@ -491,6 +491,12 @@ the SHA). Next: A1 lessons 11–15, then A2, B1, B2 per `docs/curriculum-expansi
 - Completed (2026-12-01): reading workspace redesign — two-column layout with a sticky side panel (progress, text size, paragraph contents, question map, test link), compact comprehension test with clear selected/correct/incorrect states, phone layout; storage format and grading unchanged. E2E: `e2e/reading-workspace.spec.mjs`.
 - Next: structured headings/callouts would need a content-model change; server-side Reading progress remains out of scope (results stay in this browser).
 
+## XP integrity — 2026-12-01
+
+- Completed: first-try XP policy. `single_choice`/`text` earn their `points` only for a correct first attempt; a corrected retry, a repeat or a skip earns none; `self_check` completes but earns no XP (public `points` is 0). Claimed atomically (`xp_awarded` false AND `attempts = 1`) under the learner lock; lesson completion stays one-shot. No migration (uses `first_result` from `20261124_1200`). Lesson progress `pointsAwarded`/`xpEarned` now report XP actually granted. Tests: `backend/tests/test_xp_integrity.py`, including real concurrent requests on separate connections.
+- Historical XP: kept as granted; no recalculation, no leaderboard reset.
+- Blocked/next: verifying the new tests on PostgreSQL locally (no local server); the CI `postgres` job runs them. An optional, permission-gated plan for reviewing historical awards is in the TASK 03 report; nothing was run.
+
 ## Clean page URLs — 2026-11-29
 
 - Completed: all 17 pages use extensionless URLs (`/dashboard`, `/lesson?slug=…`); legacy

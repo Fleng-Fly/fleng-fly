@@ -93,7 +93,7 @@ async def test_completing_a_lesson_collects_its_words_once(
 
     done = await _complete(client, auth, lesson, exercise)
     assert done.json()["lesson"]["completed"] is True
-    assert done.json()["xpAwarded"] == 2
+    assert done.json()["xpAwarded"] == 0  # corrected after a wrong first try
     body = (await client.get(WORDS, headers=auth)).json()
     assert [w["word"] for w in body] == ["cat", "dog"]
     cat = body[0]

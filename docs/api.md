@@ -207,8 +207,11 @@ same `position, title` order, one entry each — including untouched courses at
 
 Progress is server-derived. There is deliberately no client-writable `PATCH`:
 lesson start/completion is recorded by `POST /lessons/{slug}/start` and
-`/submit`, and XP is awarded server-side once per exercise (`docs/security.md`,
-`docs/database.md`).
+`/submit`, and XP is awarded server-side at most once per exercise, only for a
+correct first attempt at a server-graded exercise; self-check earns none
+(`docs/security.md`, `docs/database.md`). `points` on exercises and submission
+results is the XP a correct first try can earn (0 for `self_check`);
+`pointsAwarded`/`xpEarned` in lesson progress report XP actually granted.
 
 ### 2.8 Challenges — `/api/v1/challenges`
 

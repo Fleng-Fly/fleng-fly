@@ -85,10 +85,19 @@ in `backend/app/db/models.py`):
 - **Exercise completion.** A `single_choice`/`text` exercise is completed once a
   correct answer has been submitted. A `self_check` exercise completes when
   the learner marks it correct. `exercise_submissions.completed` is sticky.
-- **XP.** Each exercise is worth its `points`; XP is awarded once per
-  `(user, exercise)` when the exercise first becomes completed. A conditional
-  `UPDATE ... WHERE xp_awarded = false` claims the award atomically, so retries
-  cannot farm XP. `Profile.xp` is the running total.
+- **XP (first-try policy, 2026-12-01).** A `single_choice`/`text` exercise earns
+  its `points` only when the learner's *first* submission is correct. A wrong or
+  skipped first attempt earns nothing, including a later correct retry (the
+  answer is revealed after the first attempt). `self_check` earns no XP: the
+  learner grades themselves against a model answer the server cannot verify; it
+  still counts toward completion. A conditional
+  `UPDATE ... WHERE xp_awarded = false AND attempts = 1` under the learner lock
+  claims the award, so retries, repeats and concurrent duplicates cannot award
+  it twice. Lessons award no XP of their own. `Profile.xp` is the running total.
+  XP granted under the earlier rule (once per exercise on first completion,
+  including corrected retries and self-checks) is kept as it was; nothing was
+  recalculated. `exercise_submissions.first_result` (since `20261124_1200`) holds
+  the first answer and outcome; no schema change was needed.
 - **Lesson completion.** A lesson is completed when it has at least one exercise
   and every exercise is completed. Opening a lesson only moves it to
   `in_progress`; a lesson with no exercises is never auto-completed. The
@@ -129,7 +138,7 @@ lives in the client's HttpOnly cookie.
 | `Course`             | catalog   | `id`, `slug` (unique), `title`, `description`, `level` (introductory `A0`, CEFR `A1`–`C2`), `position`, `isPublished`                                                               | 🟢 implemented |
 | `Lesson`             | catalog   | `id`, `courseId` FK, `slug` (unique, global), `title`, `summary`, `theory`, `position`, `estimatedMinutes`, `isPublished`                                   | 🟢 implemented |
 | `Exercise`           | exercises | `id`, `lessonId` FK, `slug` (unique), `type`, `prompt`, `points`, `options`, `correctOptionId`, `acceptedAnswers`, `modelAnswer`, `explanation`, `position` | 🟢 implemented |
-| `ExerciseSubmission` | exercises | `id`, `userId` FK, `exerciseId` FK (unique per user), `answer`, `isCorrect`, `completed`, `xpAwarded`, `attempts`, `submittedAt`                            | 🟢 implemented |
+| `ExerciseSubmission` | exercises | `id`, `userId` FK, `exerciseId` FK (unique per user), `answer`, `isCorrect`, `completed`, `firstResult`, `xpAwarded`, `attempts`, `submittedAt`             | 🟢 implemented |
 
 ### Vocabulary
 
@@ -186,8 +195,8 @@ User 1──* Notification
 `studyMinutes`, `lastActivityAt`); per-lesson state lives in `LessonProgress`.
 `exercisesCompleted` and per-course progress are derived on read from
 `exercise_submissions` and `lesson_progress` rather than denormalised, so those
-counters cannot drift. XP is a running total on `Profile.xp`, awarded once per
-exercise.
+counters cannot drift. XP is a running total on `Profile.xp`, awarded at most once
+per exercise, for a correct server-graded first attempt.
 
 ## 4. Indexes
 
@@ -253,7 +262,8 @@ requiring concurrent writers; backups and a data migration require separate plan
   never returned. Seed content comes from `app/db/seed.py`.
 - **Exercise submission**: `POST /lessons/{slug}/submit` upserts the caller's
   `ExerciseSubmission` (unique per user+exercise), grades objective types, awards
-  XP once (conditional `UPDATE` on `xp_awarded`), recomputes lesson completion
+  XP only for a correct first attempt (conditional `UPDATE` on `xp_awarded` and
+  `attempts = 1`), recomputes lesson completion
   from persisted submissions and — on the single `in_progress → completed`
   transition — bumps `Progress.lessons_completed` / `study_minutes`, all in one
   transaction. Ownership comes from the token; an exercise of another lesson is

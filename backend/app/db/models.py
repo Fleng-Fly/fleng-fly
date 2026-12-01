@@ -338,8 +338,10 @@ class ExerciseSubmission(Base):
     """One learner's latest attempt at one exercise.
 
     Unique per `(user_id, exercise_id)`: retries update the row rather than
-    inserting. `completed` is sticky (once true it never resets) and
-    `xp_awarded` guarantees points are granted at most once per exercise.
+    inserting. `completed` is sticky (once true it never resets). `first_result`
+    keeps the first attempt's answer and outcome. `xp_awarded` records that points
+    were granted (at most once per exercise; since the first-try policy, only for a
+    correct server-graded first attempt; earlier rows keep the flag they were given).
     """
 
     __tablename__ = "exercise_submissions"

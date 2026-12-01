@@ -38,7 +38,7 @@ from app.db.session import get_db
 from app.main import create_app
 from app.modules.auth import service as auth
 from app.modules.auth.security import hash_refresh_token, password_work
-from app.modules.exercises.service import submit_answer
+from app.modules.exercises.service import submit_answer, xp_value
 from app.modules.users.service import get_user_with_profile
 
 PASSWORD = "original-password-123"
@@ -291,7 +291,8 @@ async def test_concurrent_submissions_preserve_once_only_xp(connections):
                 )
         target = next(e for e in exercises if e.type == "single_choice")
         target_id, answer, points = target.id, target.correct_option_id, target.points
-        total_points = sum(e.points for e in exercises)
+        # XP that first-try answers earn: objective types only, self-check earns none.
+        total_points = sum(xp_value(e) for e in exercises)
 
     async def submit():
         async with connections() as db:

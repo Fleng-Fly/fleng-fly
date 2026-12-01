@@ -113,6 +113,13 @@ function exerciseState(exercise) {
   return state.progress.exercises.find((item) => item.exerciseId === exercise.id);
 }
 
+// XP shown on a question card, from server values only: what a correct first try can earn
+// (`points`, 0 for self-check), or once attempted, what the server actually awarded.
+function xpLabel(exercise, record) {
+  if (record?.attempts) return record.pointsAwarded ? t('lesson.xpGained', { xp: record.pointsAwarded }) : t('lesson.noXp');
+  return exercise.points ? `${exercise.points} XP` : t('lesson.noXp');
+}
+
 function exerciseType(exercise) {
   return exercise.letterTiles ? 'letter_tiles' : exercise.type;
 }
@@ -322,6 +329,10 @@ function feedback(exercise, record) {
       : (ok ? t('lesson.correct') : t('lesson.incorrect'));
     if (result.xpAwarded) headline += ` · +${result.xpAwarded} XP`;
     box.append(el('strong', undefined, headline));
+    // XP comes only from the server's xpAwarded; explain a correct answer that earned none.
+    if (ok && !result.xpAwarded) {
+      box.append(el('p', 'lesson-xp-note', t(exercise.type === 'self_check' ? 'lesson.selfCheckNoXp' : 'lesson.retryNoXp')));
+    }
     if (ok === false && exercise.type !== 'self_check') box.append(el('p', undefined, t('lesson.mistakeHint')));
     if (exercise.type === 'single_choice' && result.correctOptionId) {
       const option = exercise.options?.find((item) => item.id === result.correctOptionId);
@@ -566,7 +577,7 @@ function questionCard(exercise, index) {
   const card = el('article', 'lesson-card lesson-question lesson-reveal');
   card.dataset.exerciseId = exercise.id;
   const meta = el('div', 'lesson-question-meta');
-  meta.append(el('span', 'lesson-chip', t('lesson.questionOf', { n: index + 1, total: state.lesson.exercises.length })), el('span', undefined, `${typeLabel(exerciseType(exercise))} · ${exercise.points} XP`));
+  meta.append(el('span', 'lesson-chip', t('lesson.questionOf', { n: index + 1, total: state.lesson.exercises.length })), el('span', undefined, `${typeLabel(exerciseType(exercise))} · ${xpLabel(exercise, record)}`));
   card.append(meta);
   const track = el('div', 'lesson-track');
   track.setAttribute('role', 'progressbar');

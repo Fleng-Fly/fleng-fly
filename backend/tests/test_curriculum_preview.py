@@ -183,13 +183,16 @@ async def test_exercises_use_existing_grader_and_once_only_xp(preview):
         exerciseId=lesson["exercises"][0]["id"],
         answer=next(o.id for o in exercise.options if o.id != exercise.correct_option_id),
     )
-    wrong = (await client.post(url + "/submit", headers=headers, json=payload)).json()
-    assert wrong["isCorrect"] is False and wrong["xpAwarded"] == 0
+    wrong_answer = payload["answer"]
     payload["answer"] = exercise.correct_option_id
     correct = (await client.post(url + "/submit", headers=headers, json=payload)).json()
     assert correct["isCorrect"] is True and correct["xpAwarded"] == 1
     repeated = (await client.post(url + "/submit", headers=headers, json=payload)).json()
     assert repeated["xpAwarded"] == 0
+    payload["answer"] = wrong_answer
+    wrong = (await client.post(url + "/submit", headers=headers, json=payload)).json()
+    assert wrong["isCorrect"] is False and wrong["xpAwarded"] == 0
+    payload["answer"] = exercise.correct_option_id
     foreign = await client.post(
         "/api/v1/lessons/fleng-a0-spelling/submit", headers=headers, json=payload
     )

@@ -128,13 +128,17 @@ async def test_new_formats_grade_award_xp_once_and_complete_the_lesson(
     assert wrong["isCorrect"] is False and wrong["xpAwarded"] == 0
     assert wrong["acceptedAnswers"] == ["does"]
     right = await submit(gap, "  Does ")
-    assert right["isCorrect"] is True and right["xpAwarded"] == 1
+    # Corrected after a wrong first try: no XP.
+    assert right["isCorrect"] is True and right["xpAwarded"] == 0
 
-    total_xp = 1
+    total_xp = 0
+    expected_xp = 0
     for exercise in lesson["exercises"]:
         if exercise["id"] == gap["id"]:
             continue
         row = rows[exercise["slug"]]
+        if row.type != "self_check":
+            expected_xp += row.points  # first try correct; self-check earns none
         if row.type == "single_choice":
             result = await submit(exercise, row.correct_option_id)
         elif row.type == "text":
@@ -144,7 +148,7 @@ async def test_new_formats_grade_award_xp_once_and_complete_the_lesson(
             assert result["modelAnswer"]
         assert result["isCorrect"] is True, exercise["slug"]
         total_xp += result["xpAwarded"]
-    assert total_xp == 12
+    assert total_xp == expected_xp > 0
     assert result["lesson"]["completed"] is True
     assert result["lesson"]["exercisesCompleted"] == 12
     # Completion collected the lesson's ten words, once.
@@ -152,7 +156,7 @@ async def test_new_formats_grade_award_xp_once_and_complete_the_lesson(
     again = await submit(gap, "does")
     assert again["xpAwarded"] == 0
     me = (await client.get("/api/v1/users/me", headers=auth)).json()
-    assert me["xp"] == 12
+    assert me["xp"] == total_xp == 10  # 12 items: the corrected gap and the self-check earn none
 
     await import_vocabulary_practice(db_session, load_curriculum())
     words = await client.get("/api/v1/vocabulary", headers=auth)

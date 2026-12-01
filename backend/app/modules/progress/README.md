@@ -46,8 +46,10 @@ archival ledger. Catalog edits can change completion percentages; no historical
 course snapshot exists.
 
 LearningActivity records activity, not XP. ExerciseSubmission stores the latest
-attempt: retries overwrite submitted_at. It has only an xp_awarded flag, without
-an immutable award timestamp or awarded amount; current Exercise.points can also
+attempt: retries overwrite submitted_at. It has only an xp_awarded flag (since
+2026-12-01 set only for a correct server-graded first attempt; earlier rows keep the
+flag the old once-per-completion rule gave them), without an immutable award
+timestamp or awarded amount; current Exercise.points can also
 change. Profile.xp has no daily breakdown. Neither a 7-day nor a 30-day XP timeline
 can therefore be reconstructed reliably. No estimated or zero-filled history is
 returned, even for new users. A future award ledger would not restore missing old

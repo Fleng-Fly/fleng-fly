@@ -142,7 +142,8 @@ async def test_submission_reveals_explanation_and_wrong_note_without_changing_xp
         json={"exerciseId": exercise["id"], "answer": right["id"]},
     )
     solved = hit.json()
-    assert solved["isCorrect"] is True and solved["xpAwarded"] == 1
+    # Corrected after a wrong first try: completes, but XP is only for a correct first try.
+    assert solved["isCorrect"] is True and solved["xpAwarded"] == 0
     assert solved["wrongAnswerNote"] is None and solved["explanationLocalized"]["uk"]
 
 

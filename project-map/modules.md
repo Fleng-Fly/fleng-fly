@@ -32,7 +32,7 @@ other modules import that service, not its internals.
 | `progress`        | 🟢     | `GET /progress/me` aggregate progress                                                                     | db, auth                      |
 | `catalog`         | 🟢     | read-only courses & lessons (`GET /courses`, `/courses/{slug}`, `/lessons/{slug}` incl. public exercises) | db, exercises (public schema) |
 | `content`         | 🔴     | grammar/reading/listening materials                                                                       | catalog                       |
-| `exercises`       | 🟢     | exercises, submissions, grading; lesson start/submit/progress                                             | db, progress                  |
+| `exercises`       | 🟢     | exercises, submissions, grading, first-try XP; lesson start/submit/progress                               | db, progress                  |
 | `vocabulary`      | 🟢     | personal words, due queue, review history, learned-word count                                             | db, auth, gamification        |
 | `gamification`    | 🟢     | daily activity, derived streaks, deterministic achievements                                               | db, config                    |
 | `challenges`      | 🔴     | challenge definitions, participation                                                                      | progress, gamification        |

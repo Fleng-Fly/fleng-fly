@@ -7,10 +7,17 @@ Rules (also documented in `docs/database.md`):
     least once;
   - `self_check`: the learner has marked an answer as correct (the server
     records the learner's assessment).
-- **XP** equals the exercise's `points`, awarded once per `(user, exercise)` on
-  the first time the exercise becomes completed. A conditional `UPDATE` on
-  `exercise_submissions.xp_awarded` guarantees this at the database level, so
-  retries cannot farm XP.
+- **XP** rewards a correct *first* attempt that the server graded itself:
+  - `single_choice` / `text`: the exercise's `points`, only when the learner's
+    first submission is correct. A wrong or skipped first attempt earns no XP,
+    even if a later retry (after the correct answer was shown) is right.
+  - `self_check`: no XP. The learner grades their own answer against a model
+    answer they can preview, which the server cannot verify; it still counts
+    toward completion.
+  XP is granted at most once per `(user, exercise)`: a conditional `UPDATE` claims
+  `exercise_submissions.xp_awarded` only while it is false *and* the row records
+  exactly one attempt, under the learner lock. Retries, repeats and concurrent
+  duplicates therefore cannot award it. Lessons award no XP of their own.
 - A lesson is **completed** when it has at least one exercise and every exercise
   is completed. Opening a lesson only moves it to `in_progress`; a lesson with no
   exercises is never auto-completed. The `in_progress -> completed` transition
@@ -48,6 +55,14 @@ from app.modules.exercises.schemas import (
 from app.modules.gamification.service import lock_learner, record_activity
 from app.modules.progress import service as progress_service
 from app.modules.vocabulary.service import collect_lesson_words
+
+# Exercise types whose answers the server grades; only these can award XP.
+XP_GRADED_TYPES = frozenset({"single_choice", "text"})
+
+
+def xp_value(exercise: Exercise) -> int:
+    """XP a correct first attempt earns: the authored points for server-graded types, else 0."""
+    return exercise.points if exercise.type in XP_GRADED_TYPES else 0
 
 
 def _not_found(message: str) -> ApiError:
@@ -122,7 +137,7 @@ def to_public_exercise(exercise: Exercise) -> ExercisePublicResponse:
         position=exercise.position,
         type=exercise.type,
         prompt=exercise.prompt,
-        points=exercise.points,
+        points=xp_value(exercise),
         options=options,
         letter_tiles=(
             LetterTilesResponse.model_validate(exercise.letter_tiles)
@@ -206,9 +221,12 @@ async def build_lesson_progress(
     for exercise in exercises:
         submission = submissions.get(exercise.id)
         completed = bool(submission and submission.completed)
+        # XP actually granted (the claimed flag), not the exercise's nominal points: a lesson
+        # completed through retries shows only what the first attempts earned.
+        awarded = exercise.points if submission and submission.xp_awarded else 0
         if completed:
             completed_count += 1
-            xp_earned += exercise.points
+        xp_earned += awarded
         if not submission or not submission.attempts:
             unattempted.append(exercise.id)
         first = first_result(submission)
@@ -218,7 +236,7 @@ async def build_lesson_progress(
                 completed=completed,
                 is_correct=submission.is_correct if submission else None,
                 attempts=submission.attempts if submission else 0,
-                points_awarded=exercise.points if completed else 0,
+                points_awarded=awarded,
                 answer=submission.answer if submission else None,
                 first_answer=first.get("answer"),
                 first_outcome=first.get("outcome"),
@@ -395,7 +413,8 @@ async def submit_answer(
         is_correct = grading.grade_objective(exercise, answer)
     will_complete = bool(is_correct)
 
-    if submission.attempts == 0:
+    first_attempt = submission.attempts == 0
+    if first_attempt:
         submission.first_result = {
             "answer": answer,
             "outcome": "skipped" if answer is None else "correct" if is_correct else "incorrect",
@@ -410,10 +429,13 @@ async def submit_answer(
         submission.completed = True
     await db.flush()
 
-    # Award XP at most once per submission row. The conditional UPDATE makes the
-    # claim atomic, so concurrent or repeated requests cannot double-award.
+    # XP only for a correct first attempt graded by the server (see the module docstring).
+    # The conditional UPDATE is the claim: it succeeds once per row, and only while the row
+    # records exactly this one attempt, so a retry, a repeat or a concurrent duplicate that
+    # slipped past the learner lock still cannot award it.
     xp_awarded = 0
-    if will_complete:
+    points = xp_value(exercise)
+    if first_attempt and is_correct is True and points > 0:
         claimed = cast(
             "CursorResult[Any]",
             await db.execute(
@@ -421,16 +443,17 @@ async def submit_answer(
                 .where(
                     ExerciseSubmission.id == submission.id,
                     ExerciseSubmission.xp_awarded.is_(False),
+                    ExerciseSubmission.attempts == 1,
                 )
                 .values(xp_awarded=True)
             ),
         )
         if claimed.rowcount == 1:
             submission.xp_awarded = True
-            xp_awarded = exercise.points
+            xp_awarded = points
             profile = user.profile
             if profile is not None:
-                profile.xp += exercise.points
+                profile.xp += points
 
     # Recompute lesson completion from the persisted submissions.
     total = int(
@@ -484,7 +507,7 @@ async def submit_answer(
         type=exercise.type,
         is_correct=is_correct,
         completed=submission.completed,
-        points=exercise.points,
+        points=xp_value(exercise),
         xp_awarded=xp_awarded,
         feedback=_feedback(exercise, is_correct) if answer is not None else "Skipped",
         correct_option_id=(

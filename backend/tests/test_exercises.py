@@ -176,10 +176,11 @@ async def test_test_pass_tracks_skips_and_keeps_first_result_after_retry(
         "skipped",
     ]
     corrected = (await save(0, "a", 1)).json()
-    assert corrected["xpAwarded"] == 1
+    # A correct retry after a wrong first attempt completes the item but earns no XP.
+    assert corrected["isCorrect"] is True and corrected["xpAwarded"] == 0
     assert corrected["lesson"]["exercises"][0]["firstAnswer"] == "b"
     assert (await save(0, "a", 1)).status_code == 409
-    assert (await client.get(f"{LESSONS}/{slug}/progress", headers=auth)).json()["xpEarned"] == 2
+    assert (await client.get(f"{LESSONS}/{slug}/progress", headers=auth)).json()["xpEarned"] == 1
 
 
 # ── Serialization safety ────────────────────────────────────────────────────
@@ -361,7 +362,8 @@ async def test_self_check_completes_and_reveals_model_answer(
     assert body["type"] == "self_check"
     assert body["isCorrect"] is True
     assert body["completed"] is True
-    assert body["xpAwarded"] == 1
+    # Self-assessed answers are not server-verified, so they complete without XP.
+    assert body["xpAwarded"] == 0 and body["points"] == 0
     assert body["modelAnswer"]
 
 
@@ -419,7 +421,7 @@ async def test_lesson_completes_only_when_all_exercises_are_done(
     assert body["lessonsStarted"] == 1
     assert body["lessonsCompleted"] == 1
     assert body["exercisesCompleted"] == 3
-    assert body["xp"] == 3
+    assert body["xp"] == 2  # two first-try correct answers; the self-check earns none
     assert body["studyMinutes"] == 10  # greetings lesson estimated_minutes
     assert body["lastActivityAt"] is not None
 
@@ -482,7 +484,8 @@ async def test_completion_and_xp_are_idempotent(
 
     me_after = (await client.get(ME, headers=_auth(token))).json()
     progress_after = (await client.get(PROGRESS, headers=_auth(token))).json()
-    assert me_after["xp"] == me_before["xp"] == 3
+    # q1 + q2 earn 1 each on the first try; the self-check q3 earns none.
+    assert me_after["xp"] == me_before["xp"] == 2
     assert progress_after["lessonsCompleted"] == progress_before["lessonsCompleted"] == 1
     assert progress_after["exercisesCompleted"] == 3
 
@@ -586,8 +589,13 @@ async def test_letter_tiles_grade_available_letters_and_award_xp_once(
     correct = await _submit(client, token, slug, exercise["id"], answer="BEEN")
     assert correct.status_code == 200
     assert correct.json()["isCorrect"] is True
-    assert correct.json()["xpAwarded"] == exercise["points"]
-    repeat = await _submit(client, token, slug, exercise["id"], answer="been")
+    assert correct.json()["completed"] is True
+    assert correct.json()["xpAwarded"] == 0  # corrected after a wrong first try
+    # A learner who is right first time earns the points, once.
+    other = await _register(client, "tiles@example.com")
+    first = await _submit(client, other, slug, exercise["id"], answer="BEEN")
+    assert first.json()["xpAwarded"] == exercise["points"]
+    repeat = await _submit(client, other, slug, exercise["id"], answer="been")
     assert repeat.status_code == 200
     assert repeat.json()["xpAwarded"] == 0
 
@@ -612,7 +620,7 @@ async def test_self_check_incorrect_waits_for_correct_assessment(
     )
     assert correct.status_code == 200
     assert correct.json()["completed"] is True
-    assert correct.json()["xpAwarded"] == 1
+    assert correct.json()["xpAwarded"] == 0  # self-check never earns XP
     repeat = await _submit(
         client, token, lesson, exercise_id,
         answer="Good morning", self_assessment="correct",

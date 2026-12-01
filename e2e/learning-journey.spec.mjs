@@ -206,8 +206,11 @@ test.describe('exercise, progress and XP', () => {
     await page.getByRole('button', { name: 'Retry Mistakes' }).click();
     await openQuestion(page, 1);
     await answerChoice(page, 'Hello');
-    await expect(page.locator('#lesson-xp')).toHaveText('1 XP earned');
-    expect((await myProgress(page)).xp).toBe(1);
+    // The corrected retry completes the item, but XP is only for a correct first try.
+    await expect(page.locator('#lesson-activity-count')).toHaveText('1 / 10 activities');
+    await expect(page.locator('.lesson-xp-note')).toHaveText('XP is earned once, for a correct first try.');
+    await expect(page.locator('#lesson-xp')).toHaveText('0 XP earned');
+    expect((await myProgress(page)).xp).toBe(0);
   });
 
   test('progress belongs to the learner who earned it', async ({ page, browser, baseURL }) => {

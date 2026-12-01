@@ -95,7 +95,7 @@ Answer an exercise → submitAnswer(slug, {exerciseId, answer, selfAssessment?})
   → exercises module: resolve lesson+exercise (404 if not the lesson's exercise)
   → validate answer shape (422 INVALID_ANSWER if malformed)
   → grade single_choice / text; record self-assessment for self_check
-  → upsert ExerciseSubmission; award XP once (conditional UPDATE on xp_awarded)
+  → upsert ExerciseSubmission; award XP only for a correct server-graded first attempt (conditional UPDATE on xp_awarded AND attempts = 1; self_check earns none)
   → recompute lesson completion; on first completion:
         LessonProgress -> completed
         Progress.lessons_completed += 1, study_minutes += estimatedMinutes
@@ -106,7 +106,7 @@ GET /api/v1/progress/me
   → aggregate + derived exercisesCompleted + xp + per-course progress
 ```
 
-XP is server-side only (never client-supplied) and cannot be farmed by retries.
+XP is server-side only (never client-supplied) and cannot be farmed by retries: a correct answer after a wrong or skipped first attempt, a repeat, or a self-check earns no XP.
 
 The Lessons workspace adds a Theory tab from `LessonDetail.theory`, Practice
 and Test views over the same exercises and submissions, and a Vocabulary tab.
@@ -141,7 +141,7 @@ POST /ai/conversations/:id/messages
 | Progress (aggregate)                                   | exercises + progress 🟢          | progress 🟢        |
 | Catalog/content (courses, lessons, exercises, answers) | catalog/exercises 🟢 (seed)      | logged-in users 🟢 |
 | Submissions / lesson progress                          | exercises 🟢                     | progress 🟢        |
-| XP                                                     | exercises 🟢 (once per exercise) | dashboard 🟢       |
+| XP                                                     | exercises 🟢 (correct first try, once per exercise) | dashboard 🟢       |
 | Streaks / achievements                                 | gamification 🔴                  | dashboards later   |
 | AI conversations                                       | ai 🔴                            | ai 🔴              |
 

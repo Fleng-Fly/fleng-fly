@@ -311,4 +311,5 @@ async def test_grading_records_streak_and_first_lesson(client, db_session):
     assert first["awardedAt"] is not None
     assert await db_session.scalar(select(func.count()).select_from(UserAchievement)) == 1
     assert await db_session.scalar(select(func.count()).select_from(LearningActivity)) == 1
-    assert (await client.get("/api/v1/users/me", headers=auth)).json()["xp"] == 3
+    # Two first-try objective answers; the self-check earns none; the repeat adds nothing.
+    assert (await client.get("/api/v1/users/me", headers=auth)).json()["xp"] == 2

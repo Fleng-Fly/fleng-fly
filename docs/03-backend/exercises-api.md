@@ -1,6 +1,6 @@
 # Exercises api
 
-Bearer caller only. Resolves published lesson/exercise within it. Start/resume is idempotent; submission upserts ExerciseSubmission, LessonProgress/Progress/Profile and gamification under learner write lock. Invalid choices/text/selfAssessment return 422 INVALID_ANSWER; unsupported type is 422; invisible/mismatched content is 404. XP once; self-check is learner assessment.
+Bearer caller only. Resolves published lesson/exercise within it. Start/resume is idempotent; submission upserts ExerciseSubmission, LessonProgress/Progress/Profile and gamification under learner write lock. Invalid choices/text/selfAssessment return 422 INVALID_ANSWER; unsupported type is 422; invisible/mismatched content is 404. XP only for a correct first attempt at `single_choice`/`text` (at most once, claimed atomically under the learner lock); a wrong or skipped first attempt earns none even after a correct retry. Self-check is learner assessment: it completes the exercise but earns no XP, and its `points` is 0. `pointsAwarded`/`xpEarned` report XP actually granted.
 
 Progress includes only unvisited exercises in `pendingExerciseIds`, in lesson order. The required `answer` field accepts JSON null for an explicit skip. Empty strings are still invalid. A skip records no correct answer and awards no XP. `testFinishedAt` is available once all exercises have a saved outcome. `completed` retains the separate course mastery requirement. First outcomes and answers remain available after voluntary correction.
 
