@@ -2,7 +2,7 @@
 // See docs/qa/e2e.md. Every test registers its own learner, so tests are independent of each
 // other and of execution order. Nothing here mocks or intercepts an API response.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const PASSWORD = 'e2e-correct-horse-battery';
 // Published seed course used for the journey (backend/app/db/seed.py).

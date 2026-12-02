@@ -1,7 +1,7 @@
 // Refresh-token rotation in a real browser: a rotation response that never reaches the page
 // (navigation, network drop) must not sign the learner out. No server behaviour is mocked.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 async function register(page) {
   await page.goto('/register.html');

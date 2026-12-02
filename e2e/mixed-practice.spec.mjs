@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const reviewUrl = '**/api/v1/vocabulary/*/review';
 const card = (page) => page.locator('.word-practice-card');

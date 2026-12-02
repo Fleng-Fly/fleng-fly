@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.db.models import User
-from app.modules.users.schemas import UserResponse
+from app.modules.users.schemas import UserResponse, WelcomeTour
 
 
 async def get_user_with_profile(db: AsyncSession, user_id: UUID) -> User | None:
@@ -33,5 +33,10 @@ def to_user_response(user: User) -> UserResponse:
         daily_lessons_goal=profile.daily_lessons_goal if profile else 1,
         daily_words_goal=profile.daily_words_goal if profile else 10,
         timezone=profile.timezone if profile else None,
+        welcome_tour=(
+            WelcomeTour.model_validate(profile.welcome_tour)
+            if profile and profile.welcome_tour
+            else None
+        ),
         created_at=user.created_at,
     )

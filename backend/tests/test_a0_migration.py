@@ -44,6 +44,7 @@ LATER = {
     ("profiles", "daily_lessons_goal"),
     ("profiles", "daily_words_goal"),
     ("profiles", "timezone"),
+    ("profiles", "welcome_tour"),
 }
 
 

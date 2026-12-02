@@ -24,6 +24,7 @@ async def test_users_me_returns_camel_case_profile(client: AsyncClient) -> None:
     assert body["displayName"] == "Me"
     assert body["level"] == 1
     assert body["xp"] == 0
+    assert body["welcomeTour"] is None
     assert "createdAt" in body
     assert "passwordHash" not in body
 
@@ -77,6 +78,25 @@ async def test_settings_updates_profile_email_and_language(client: AsyncClient) 
     )
     assert login.status_code == 200
     assert login.json()["user"]["displayName"] == "Second"
+
+
+async def test_welcome_tour_is_validated_and_saved_with_the_profile(client: AsyncClient) -> None:
+    registration = await client.post(
+        REGISTER,
+        json={"email": "tour@example.com", "password": "correct-horse-battery", "displayName": "T"},
+    )
+    headers = {"Authorization": f"Bearer {registration.json()['accessToken']}"}
+    tour = {"version": 1, "step": 3, "status": "active"}
+    saved = await client.patch(ME, headers=headers, json={"welcomeTour": tour})
+    assert saved.status_code == 200
+    assert saved.json()["welcomeTour"] == tour
+    for invalid in (None, {**tour, "step": -1}, {**tour, "status": "unknown"}):
+        response = await client.patch(ME, headers=headers, json={"welcomeTour": invalid})
+        assert response.status_code == 422
+    response = await client.patch(ME, headers=headers, json={"preferredLanguage": "Ukrainian"})
+    assert response.status_code == 200
+    assert response.json()["welcomeTour"] == tour
+    assert (await client.get(ME, headers=headers)).json()["welcomeTour"] == tour
 
 
 async def test_settings_rejects_invalid_and_duplicate_email(client: AsyncClient) -> None:

@@ -2,7 +2,7 @@
 // session restoration, task instructions, "I don't understand" and the personal dictionary.
 // No API response is mocked; lesson answers are learned from the server's own grading results.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const LESSON = 'fleng-a0-classroom';
 

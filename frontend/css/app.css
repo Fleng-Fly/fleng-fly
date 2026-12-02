@@ -3,6 +3,8 @@
  * Tokens match design/colors.md and the previous Tailwind @theme values.
  */
 
+@import url('./welcome-tour.css');
+
 :root {
   --ink-950: #0a0a12;
   --ink-900: #0f0f1a;

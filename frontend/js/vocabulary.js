@@ -348,14 +348,14 @@ function renderSummary(target) {
   heading.focus();
 }
 
-function setMode(mode, firstId, startAgain = false) {
+function setMode(mode, firstId, startAgain = false, tourVisit = false) {
   if (state.busy) return;
   state.mode = mode;
   const url = new URL(location.href);
   url.searchParams.delete('word');
   if (mode === 'list') url.searchParams.delete('mode');
   else url.searchParams.set('mode', mode);
-  history.replaceState(null, '', url);
+  history.replaceState(history.state, '', url);
   for (const node of document.querySelectorAll('[data-mode]')) node.setAttribute('aria-pressed', String(node.dataset.mode === mode));
   for (const node of document.querySelectorAll('.sidebar-link[data-section]')) {
     const selected = node.dataset.section === (levelTest ? 'course-words' : 'words');
@@ -371,7 +371,7 @@ function setMode(mode, firstId, startAgain = false) {
   else if (firstId || startAgain || !state.session?.tasks.length) startPractice(firstId);
   else {
     renderPractice();
-    if (state.session.pending) void saveReview();
+    if (state.session.pending && !tourVisit) void saveReview();
   }
 }
 
@@ -560,6 +560,7 @@ function renderPractice(focus = false) {
     advancePractice(session);
     renderPractice(true);
   });
+  skip.dataset.tourTestSkip = '';
   card.append(actions, skip);
 }
 
@@ -578,6 +579,8 @@ async function load() {
   try {
     const user = await requireSession({ throwOnUnavailable: true });
     if (!user || request !== state.request) return;
+    const tourVisit = levelTest && Object.hasOwn(user, 'welcomeTour')
+      && (await import('./welcome-tour.js')).isWelcomeTourVisit(user);
     setWorkspaceUser(user);
     if (levelTest) {
       const unique = new Map();
@@ -595,7 +598,10 @@ async function load() {
       state.storageKey = `fleng.level-test.v1:${user.id}:${levelTest}`;
       state.session = restorePractice();
       $('words-content').hidden = false;
-      setMode('mixed');
+      const storageKey = state.storageKey;
+      if (tourVisit) state.storageKey = null;
+      setMode('mixed', undefined, false, tourVisit);
+      state.storageKey = storageKey;
       return;
     }
     const words = [];

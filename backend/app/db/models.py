@@ -126,6 +126,7 @@ class Profile(Base):
         Integer, default=10, server_default="10", nullable=False
     )
     timezone: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    welcome_tour: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

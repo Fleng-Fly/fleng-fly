@@ -1,5 +1,9 @@
 # Frontend Plan
 
+- [x] EN/UK welcome tour on the existing interface, with a guest introduction,
+  account persistence, cross-page recovery and Restart Tutorial in Settings.
+  See [welcome tour report](../FLENG_WELCOME_TOUR_REPORT.md).
+
 - [x] Single-pass tests with explicit Skip, result statistics, reload recovery,
   and voluntary mistake practice. See
   [FLENG_TEST_NO_FORCED_RETRY_REPORT.md](../FLENG_TEST_NO_FORCED_RETRY_REPORT.md).

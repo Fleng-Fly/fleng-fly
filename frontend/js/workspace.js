@@ -182,6 +182,9 @@ export function setWorkspaceUser(user) {
   $('profile-short-name').textContent = name;
   $('profile-avatar').textContent = name.charAt(0).toLocaleUpperCase() || 'F';
   mountAIAssistant(user, () => aiContext());
+  if (Object.hasOwn(user, 'welcomeTour')) {
+    import('./welcome-tour.js').then(({ mountWelcomeTour }) => mountWelcomeTour(user));
+  }
 }
 
 export function markWorkspaceNavigation(content, active) {

@@ -207,8 +207,8 @@ export function getCurrentUser() {
   return apiFetch('/users/me');
 }
 
-export function updateCurrentUser(input) {
-  return apiFetch('/users/me', { method: 'PATCH', body: JSON.stringify(input) });
+export function updateCurrentUser(input, options = {}) {
+  return apiFetch('/users/me', { ...options, method: 'PATCH', body: JSON.stringify(input) });
 }
 
 export function changePassword(input) {
@@ -289,12 +289,12 @@ export function getHealth() {
   return apiFetch('/health');
 }
 
-export function listCourses() {
-  return apiFetch('/courses');
+export function listCourses(options) {
+  return apiFetch('/courses', options);
 }
 
-export function getCourse(slug) {
-  return apiFetch(`/courses/${encodeURIComponent(slug)}`);
+export function getCourse(slug, options) {
+  return apiFetch(`/courses/${encodeURIComponent(slug)}`, options);
 }
 
 export function getLesson(slug) {

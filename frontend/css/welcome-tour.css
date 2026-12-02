@@ -1,0 +1,142 @@
+.welcome-tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: #f7f3ff;
+  background: transparent;
+  color-scheme: dark;
+}
+
+.welcome-tour::backdrop {
+  background: rgb(8 5 17 / 78%);
+  animation: welcome-tour-in .24s ease-out;
+}
+
+.welcome-tour[data-view="step"]::backdrop { background: transparent; }
+.welcome-tour [hidden] { display: none; }
+
+.welcome-tour-spotlight,
+.welcome-tour-arrow {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+
+.welcome-tour-spotlight {
+  border: 2px solid #bc9bff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 120vmax rgb(8 5 17 / 78%), 0 0 24px 5px #965affb5,
+    inset 0 0 12px #9c66ff75;
+}
+
+.welcome-tour-spotlight.is-positioned {
+  transition: transform .23s ease-out, width .23s ease-out, height .23s ease-out;
+}
+
+.welcome-tour-arrow::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: -12px;
+  width: 18px;
+  height: 14px;
+  background: #c6aaff;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation: welcome-tour-point 1.45s ease-in-out infinite;
+}
+
+.welcome-tour-panel {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: clamp(16px, 3.8vw, 28px);
+  border: 1px solid #9470df;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 0 0, #382350 0, #211632 44%, #181124 100%);
+  box-shadow: 0 14px 50px #0c071d99, 0 0 20px #a36cff30;
+}
+
+.welcome-tour[data-view="step"] .welcome-tour-panel {
+  inset: 0 auto auto 0;
+  transform: var(--tour-position, translate(12px, 12px));
+}
+
+.welcome-tour-panel h2 { margin: 0 32px 8px 0; line-height: 1.2; font-size: clamp(1.25rem, 4vw, 1.65rem); }
+.welcome-tour-panel h2:focus { outline: none; }
+.welcome-tour-description { margin: 0 0 18px; color: #e5d9f4; font-size: .94rem; line-height: 1.55; }
+.welcome-tour-count { margin: 0 40px 6px 0; color: #dec6ff; font-size: .82rem; font-weight: 600; }
+.welcome-tour-meter { height: 5px; border-radius: 5px; background: #493562; margin-bottom: 16px; overflow: hidden; }
+.welcome-tour-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9e72ff, #e0aaff);
+  transition: width .35s ease-out;
+}
+
+.welcome-tour-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.welcome-tour-button,
+.welcome-tour-close {
+  border: 1px solid #a487c8;
+  border-radius: 10px;
+  background: #2c1d40;
+  color: inherit;
+  font: inherit;
+  font-size: .87rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 7px 12px;
+}
+
+.welcome-tour-button.is-primary { background: #c2a4ff; color: #1d1031; border-color: #e6d5ff; }
+.welcome-tour-button:disabled { opacity: .55; cursor: default; }
+.welcome-tour-button:not(:disabled):hover, .welcome-tour-close:hover { filter: brightness(1.2); }
+.welcome-tour-button:focus-visible, .welcome-tour-close:focus-visible { outline: 2px solid #ecd6ff; outline-offset: 2px; }
+.welcome-tour-close { position: absolute; top: 8px; right: 8px; width: 44px; padding: 0; font-size: 1.45rem; }
+.welcome-tour-emblem {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  background: #c2a4ff;
+  color: #2a1747;
+  font-size: 2rem;
+  box-shadow: 0 0 24px #a36cff80;
+}
+
+.welcome-tour-celebration { position: relative; isolation: isolate; }
+.welcome-tour-celebration i {
+  position: absolute;
+  inset: 21px auto auto 21px;
+  color: hsl(var(--hue) 90% 77%);
+  opacity: 0;
+  pointer-events: none;
+  animation: welcome-tour-confetti 1.25s ease-out both;
+}
+
+@keyframes welcome-tour-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes welcome-tour-point { 50% { transform: translateY(-4px); } }
+@keyframes welcome-tour-confetti {
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(225deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-tour::backdrop,
+  .welcome-tour *,
+  .welcome-tour-arrow::before { animation: none; transition: none; }
+}

@@ -281,6 +281,7 @@ Table: `profiles`.
 | daily_lessons_goal | INTEGER | False | CHECK 1–10 |
 | daily_words_goal | INTEGER | False | CHECK 1–100 |
 | timezone | VARCHAR(64) | True | IANA zone name |
+| welcome_tour | JSON | True | Welcome tour version, step and status |
 | created_at | DATETIME | False | — |
 | updated_at | DATETIME | False | — |
 
