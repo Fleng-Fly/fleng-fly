@@ -5,12 +5,12 @@ const password = 'welcome-tour-e2e-password';
 
 async function register(page) {
   const email = `tour-${randomUUID()}@example.com`;
-  await page.goto('/register.html');
+  await page.goto('/register');
   await page.getByLabel('Display name').fill('Tour Learner');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/dashboard\.html$/);
+  await expect(page).toHaveURL(/dashboard$/);
   return email;
 }
 
@@ -28,13 +28,13 @@ test('first sign-in, skip, account persistence across browsers and restart', asy
 
   const other = await browser.newPage();
   try {
-    await other.goto('/login.html');
+    await other.goto('/login');
     await other.getByLabel('Email', { exact: true }).fill(email);
     await other.getByLabel('Password', { exact: true }).fill(password);
     await other.getByRole('button', { name: 'Log in', exact: true }).click();
-    await other.waitForURL('**/dashboard.html');
+    await other.waitForURL('**/dashboard');
     await expect(other.locator('#hero-cta')).toBeVisible();
-    await other.goto('/settings.html');
+    await other.goto('/settings');
     const restart = other.getByRole('button', { name: 'Restart Tutorial' });
     await expect(restart).toBeVisible();
     await expect(other.getByRole('dialog')).toHaveCount(0);
@@ -69,12 +69,12 @@ test('visits real steps, supports back and reload, and completes on mobile', asy
   await next.click();
   await expect(dialog).toHaveAccessibleName('Daily Goals');
   await next.click();
-  await expect(page).toHaveURL(/courses\.html$/);
+  await expect(page).toHaveURL(/courses$/);
   await expect(dialog).toHaveAccessibleName('Courses and Tests');
   await page.reload();
   await expect(dialog).toHaveAccessibleName('Courses and Tests');
   await dialog.getByRole('button', { name: 'Back' }).click();
-  await expect(page).toHaveURL(/dashboard\.html$/);
+  await expect(page).toHaveURL(/dashboard$/);
   await expect(dialog).toHaveAccessibleName('Daily Goals');
 
   for (const title of ['Courses and Tests', 'Course Lessons', 'Lesson Theory', 'Lesson Practice',
@@ -99,7 +99,7 @@ test('visits real steps, supports back and reload, and completes on mobile', asy
   await expect(dialog).toHaveAccessibleName("You're ready to learn!");
   await expect.poll(() => savedTour(page)).toMatchObject({ version: 1, status: 'completed' });
   await dialog.getByRole('button', { name: 'Explore Courses' }).click();
-  await expect(page).toHaveURL(/courses\.html$/);
+  await expect(page).toHaveURL(/courses$/);
   await expect(dialog).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
   const tutorial = page.getByRole('button', { name: 'Tutorial', exact: true });
@@ -154,7 +154,7 @@ test('guest tour follows Ukrainian locale and remembers dismissal on reload', as
   await expect(dialog).toHaveCount(0);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
-  await expect(page.locator('.hero a[href="/register.html"]')).toBeVisible();
+  await expect(page.locator('.hero a[href="/register"]')).toBeVisible();
   await expect(dialog).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('fleng.welcome-tour:guest'))))
     .toEqual({ version: 1, step: 1, status: 'skipped' });

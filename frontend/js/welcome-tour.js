@@ -7,7 +7,7 @@ const VERSION = 1;
 const PREFIX = 'fleng.welcome-tour';
 const HANDOFF = `${PREFIX}.handoff`;
 const CONTINUATION = 'flengWelcomeTour';
-const route = () => (location.pathname === '/' ? '/index.html' : location.pathname) + location.search;
+const route = () => location.pathname + location.search;
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function read(storage, key) {
@@ -246,8 +246,8 @@ function createTour(key, user) {
         navigate(url);
       };
       actions.append(control('tour.finish', () => dismiss()),
-        control('tour.explore', destination(user ? coursesRoute : '/index.html#public-courses')),
-        control('tour.learn', destination(user ? learningRoute : '/register.html'), true));
+        control('tour.explore', destination(user ? coursesRoute : '/#public-courses')),
+        control('tour.learn', destination(user ? learningRoute : '/register'), true));
     } else {
       actions.append(control('tour.skipTour', () => dismiss()));
     }
