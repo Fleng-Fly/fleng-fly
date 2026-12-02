@@ -2,15 +2,15 @@
 
 - [x] Single-pass tests with explicit Skip, result statistics, reload recovery,
   and voluntary mistake practice. See
-  [FLENG_TEST_NO_FORCED_RETRY_REPORT.md](../FLENG_TEST_NO_FORCED_RETRY_REPORT.md).
+  [frontend: test completion](../docs/frontend.md#test-completion).
 
 - [x] Shared Test Completion Screen for Course Lessons, My Words Mixed Practice
   (including Course Words Tests), and Placement Test.
-  Verification and current data limits are recorded in
-  [FLENG_TEST_COMPLETION_REPORT.md](../FLENG_TEST_COMPLETION_REPORT.md).
+  Behavior and data limits are documented in
+  [frontend: test completion](../docs/frontend.md#test-completion).
 - [x] Course-wide result navigation with catalog context, Next Lesson and
   reopening from completed course rows. See
-  [FLENG_UNIVERSAL_COMPLETION_REPORT.md](../FLENG_UNIVERSAL_COMPLETION_REPORT.md).
+  [frontend: test completion](../docs/frontend.md#test-completion).
 
 - Completed: My Words offers Mixed Practice with balanced formats, a single pass,
   reload recovery, and a replayable summary. Learner review uses the existing API.

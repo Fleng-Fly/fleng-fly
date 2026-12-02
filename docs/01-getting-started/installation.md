@@ -18,7 +18,7 @@ cd backend
 .venv/bin/uvicorn app.main:app --reload --no-proxy-headers --host 127.0.0.1 --port 3001
 ```
 
-Preparation upgrades file-backed SQLite and seeds only an empty catalog. Register at `/register` to create an ordinary development account. Do not overwrite an existing .env. [DEMO.md](../../DEMO.md) explains optional fictional demo accounts; keep generated credentials private.
+Preparation upgrades file-backed SQLite and seeds only an empty catalog. Register at `/register` to create an ordinary development account. Do not overwrite an existing .env. [Demo guide](demo.md) explains optional fictional demo accounts; keep generated credentials private.
 
 Explicit development catalog maintenance from root:
 

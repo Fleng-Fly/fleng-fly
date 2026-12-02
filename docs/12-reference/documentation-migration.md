@@ -34,6 +34,20 @@ No existing technical document was moved/deleted/rewritten. Original URLs and un
 | [testing.md](../testing.md) | [Current guide](../10-testing/README.md) | Detailed source retained; current guide consolidates behavior. Historical counts/heads require date context. |
 | [vocabulary-flashcards-api.md](../vocabulary-flashcards-api.md) | [Current guide](../06-learning/flashcards.md) | Detailed source retained; current guide consolidates behavior. Historical counts/heads require date context. |
 
+## Repository root cleanup (2026-12-02)
+
+Root-level files were tidied so the repository root holds only the README, agent
+rules, configuration and launchers. Files under `docs/` were not moved.
+
+| Former root path | Now |
+| --- | --- |
+| `DEMO.md` | [01-getting-started/demo.md](../01-getting-started/demo.md) |
+| `ЗАПУСК-У-WINDOWS.md` | [01-getting-started/windows.md](../01-getting-started/windows.md) |
+| `FLENG_COURSE_AUDIT/` | [qa/course-audit-2026-11/](../qa/course-audit-2026-11/09_SUMMARY.md) |
+| `FLENG_CONTENT_V2.md`, `FLENG_VOCABULARY_25K_REPORT.md` | Durable import/licensing facts merged into [Vocabulary](../06-learning/vocabulary.md#extending-course-words); reports removed |
+| `FLENG_*_REPORT.md` (test flow, fixes, mixed practice, completion screens, CI fix), `FLENG_READING_UPDATE.md` | Removed; behavior is documented in [frontend](../frontend.md), [exercises API](../03-backend/exercises-api.md) and [vocabulary](../06-learning/vocabulary.md). Originals remain in Git history |
+| `frontend - Copy/`, `START-FLENG.*`, `ПОЧНИ-ТУТ.txt`, `ВСТАНОВЛЕННЯ-ДОДАТКА.md` | Removed: an outdated frontend snapshot and duplicate/obsolete launcher notes. Use `npm run dev` or `START-WINDOWS.cmd` |
+
 ## Contradictions found
 
 - Old development prose names head 20261018_1200; current head is 20261110_1400.

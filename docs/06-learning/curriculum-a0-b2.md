@@ -1,6 +1,6 @@
 # Curriculum a0 b2
 
-**Draft; human pedagogical and Ukrainian translation review required.** Packaged JSON contains five courses fleng-a0 through fleng-b2, 50 lessons (ten/course), 500 vocabulary entries/course dictionary rows and 400 single-choice exercises. These are draft content, not published production courses or complete CEFR assessment coverage.
+**Published under the [owner-authorized release of 2026-11-14](content-publication.md#owner-authorized-release--2026-11-14); human pedagogical and Ukrainian translation review is still incomplete.** Packaged JSON contains five courses fleng-a0 through fleng-b2, 50 lessons (ten/course), 500 vocabulary entries/course dictionary rows and 400 single-choice exercises. Startup publishes the courses for the exact approved content SHA; the JSON source status remains draft, and changed content needs a new approval. Publication does not certify CEFR level, translations or complete CEFR assessment coverage.
 
 Each lesson has two goals, grammar focus, theory, examples/context, ten words, five practice choices and three checks. Prerequisites form a cross-level chain but do not lock access. Ukrainian translations are present; individual word examples may be empty because contextual examples occur in theory.
 

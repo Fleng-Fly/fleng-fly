@@ -5,8 +5,8 @@
 1. Установи Python 3.11 або новіший. Увімкни **Add python.exe to PATH**
    під час встановлення.
 2. Установи Node.js 20 або новіший.
-3. Розпакуй ZIP повністю. Відкрий папку з `package.json`, `frontend`,
-   `backend` і `START-WINDOWS.cmd`.
+3. Клонуй репозиторій або завантаж його повністю. Відкрий корінь проєкту —
+   папку з `package.json`, `frontend`, `backend` і `START-WINDOWS.cmd`.
 4. Двічі натисни `START-WINDOWS.cmd`. Він встановить залежності,
    підготує базу та запустить сайт. Перший запуск потребує інтернету.
 5. Дочекайся повідомлення `Uvicorn running`. Відкрий
@@ -64,8 +64,8 @@ npm run dev
 
 ## Якщо виникла помилка
 
-**'.venv' is not recognized.** Онови `package.json` та скопіюй
-`scripts/backend.mjs` з цього архіву в проєкт. Це виправляє npm-команди
+**'.venv' is not recognized.** Онови проєкт до актуальної версії
+(`package.json` і `scripts/backend.mjs`). Це виправляє npm-команди
 міграцій і seed для Windows. Для негайного запуску виконай з папки проєкту
 
 ```cmd

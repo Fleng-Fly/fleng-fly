@@ -159,7 +159,7 @@ optional letter-tile configuration to exercises.
 
 `START-WINDOWS.cmd` runs the existing setup and dev scripts from its own folder.
 The backend dependency `tzdata` supplies IANA time zones on Windows. The setup
-instructions are in `ЗАПУСК-У-WINDOWS.md`; developer integration notes are in
+instructions are in `docs/01-getting-started/windows.md`; developer integration notes are in
 `docs/learning-handoff.md`.
 
 ## SQLite database preparation
@@ -366,7 +366,7 @@ existing-API review modes. The former Our Team page (`team.html`) was removed in
 `css/motion.css` provides optional motion with reduced-motion support.
 `app.main.WebsiteFiles` revalidates static responses; Netlify `_headers` matches it. It also serves clean page URLs (`/dashboard` → `dashboard.html`, `/dashboard.html` → 301 `/dashboard`); `netlify.toml` mirrors the rules.
 `version.json` and sidebar/footer expose the release. Desktop shell removed;
-START-FLENG compatibility commands start the browser website. See docs/website-release.md.
+use `npm run dev` or `START-WINDOWS.cmd` (START-FLENG aliases removed 2026-12-02). See docs/website-release.md.
 
 
 ## AI budget concurrency verification — 2026-11-16

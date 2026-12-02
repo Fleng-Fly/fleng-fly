@@ -51,7 +51,7 @@
 
 `tzdata` додано до залежностей для підтримки Windows.
 `START-WINDOWS.cmd` запускає наявні `setup` і `dev`.
-Інструкція користувача — `ЗАПУСК-У-WINDOWS.md`.
+Інструкція користувача — [запуск у Windows](01-getting-started/windows.md).
 Демонстраційний урок — `present-perfect-practice`.
 
 Перед об'єднанням перевірте поточну Alembic head іншої гілки. Якщо там є

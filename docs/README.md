@@ -7,7 +7,8 @@ Fleng is an English-learning modular monolith. Python/FastAPI serves REST/JSON u
 | Status | Scope |
 | --- | --- |
 | Implemented | Auth/settings/reset API, published catalog, graded lessons, once-only XP/progress, vocabulary/reviews, flashcard session backend, streaks/achievements/leaderboard, OpenRouter/history/SSE and floating assistant |
-| Draft | Five A0–B2 courses, 50 lessons, 500 course words, 400 exercises; ordinary catalog hides unpublished content |
+| Published | Five A0–B2 courses, 50 lessons and 500 course words, alongside the two legacy courses (seven in the catalog); [owner-authorized release 2026-11-14](06-learning/content-publication.md#owner-authorized-release--2026-11-14) pinned to an exact content SHA. Linguistic/editorial review is still incomplete |
+| Draft | Content changes without a new approval SHA and other unapproved drafts; the ordinary catalog hides unpublished content |
 | Experimental | Narrow linguistic heuristics, optional evidence/AI review; local reviewer tooling is development-only |
 | Planned | Dedicated Vocabulary/Flashcards/AI Tutor/reset UI, separate vocabulary test grading, adaptive SRS and numeric progression |
 | Unverified | Live PostgreSQL, current hosting/proxy/cookies, real OpenRouter/SMTP and production restore |

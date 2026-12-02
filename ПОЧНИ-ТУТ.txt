@@ -1,5 +1,0 @@
-FLENG — ВЕБСАЙТ 2026.11.16-web
-
-На Windows: START-WINDOWS.cmd → http://localhost:3001 у браузері.
-EXE та встановлення Fleng більше не використовуються.
-Публікація: GitHub main → чинний хостинг. Дивись docs/website-release.md.

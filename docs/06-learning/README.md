@@ -17,3 +17,4 @@ Grading/XP/vocabulary/flashcards plus unpublished curriculum, validation and rev
 [Documentation home](../README.md)
 
 - [Local unpublished draft workflow](local-draft-workflow.md)
+- [A0–A2 course audit and rebuild proposal (2026-11, Ukrainian)](../qa/course-audit-2026-11/09_SUMMARY.md)

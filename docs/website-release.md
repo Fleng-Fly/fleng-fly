@@ -13,7 +13,7 @@ retry; reduced-motion support (the Our Team page was later removed). No invented
 XP, audio lessons or pronunciation scoring were added.
 
 Desktop shell/build code, desktop diagnostics and EXE-based instructions were
-removed. START-FLENG aliases now start the browser website through npm run dev.
+removed. The START-FLENG compatibility aliases were removed on 2026-12-02; use npm run dev or START-WINDOWS.cmd.
 No bundled Python runtime or EXE is shipped. Old user databases are neither
 removed nor automatically migrated from a Windows app data directory; existing
 backend compatibility migrations are preserved.
