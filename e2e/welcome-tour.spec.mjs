@@ -101,8 +101,39 @@ test('visits real steps, supports back and reload, and completes on mobile', asy
   await dialog.getByRole('button', { name: 'Explore Courses' }).click();
   await expect(page).toHaveURL(/courses\.html$/);
   await expect(dialog).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const tutorial = page.getByRole('button', { name: 'Tutorial', exact: true });
+  await expect(tutorial.locator('+ a')).toHaveText('Settings');
+  for (let replay = 0; replay < 2; replay += 1) {
+    await tutorial.click();
+    await expect(dialog).toHaveAccessibleName('Dashboard');
+    await expect(dialog.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+    await dialog.getByRole('button', { name: 'Skip Tour' }).click();
+    await expect(tutorial).toBeEnabled();
+  }
   expect(errors).toEqual([]);
   expect(learningWrites).toEqual([]);
+});
+
+test('Ukrainian Tutorial in the mobile drawer closes navigation and replays after a skip', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await register(page);
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.locator('button[data-lang="uk"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+  const menu = page.locator('#nav-open');
+  await menu.click();
+  const tutorial = page.getByRole('button', { name: 'Навчальний тур', exact: true });
+  await expect(tutorial.locator('+ a')).toHaveText('Налаштування');
+  await tutorial.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(dialog).toHaveAccessibleName('Головна');
+  await expect(dialog.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await expect(tutorial).toBeEnabled();
 });
 
 test('guest tour follows Ukrainian locale and remembers dismissal on reload', async ({ page }) => {

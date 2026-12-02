@@ -126,6 +126,12 @@
     color 0.18s ease,
     transform 0.18s ease;
 }
+.sidebar-action {
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
 .sidebar-link:hover,
 .sidebar-link:focus-visible {
   background: rgba(191, 64, 250, 0.1);

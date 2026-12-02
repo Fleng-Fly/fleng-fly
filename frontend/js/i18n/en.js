@@ -335,6 +335,7 @@ export default {
   "ws.progress": "Progress",
   "ws.leaderboard": "Leaderboard",
   "ws.settings": "Settings",
+  "ws.tutorial": "Tutorial",
   "ws.footer": "A little practice. Every day.",
   "ws.mainNav": "Main navigation",
   "ws.home": "Fleng home",

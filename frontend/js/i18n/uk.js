@@ -335,6 +335,7 @@ export default {
   "ws.progress": "Прогрес",
   "ws.leaderboard": "Рейтинг",
   "ws.settings": "Налаштування",
+  "ws.tutorial": "Навчальний тур",
   "ws.footer": "Трохи практики щодня.",
   "ws.mainNav": "Головна навігація",
   "ws.home": "Fleng — на головну",

@@ -43,6 +43,10 @@ const templateHtml = `    <svg class="dashboard-icons" xmlns="http://www.w3.org/
           d="M7 3h10v7a5 5 0 0 1-10 0V3ZM7 5H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4M12 15v4m-4 2h8"
         />
       </symbol>
+      <symbol id="icon-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.1 9a2.9 2.9 0 1 1 4.6 2.4c-1.1.8-1.7 1.1-1.7 2.6m0 2.7h.01" />
+      </symbol>
       <symbol id="icon-settings" viewBox="0 0 24 24">
         <path
           d="M10 2h4l.6 2.4 2 1.1 2.3-.8 2 3.4-1.7 1.7v2.4l1.7 1.7-2 3.4-2.3-.8-2 1.1L14 20h-4l-.6-2.4-2-1.1-2.3.8-2-3.4 1.7-1.7V9.8L3.1 8.1l2-3.4 2.3.8 2-1.1L10 2Z"
@@ -100,6 +104,9 @@ const templateHtml = `    <svg class="dashboard-icons" xmlns="http://www.w3.org/
           <a class="sidebar-link" href="/progress"><svg><use href="#icon-chart" /></svg><span data-i18n="ws.progress">Progress</span></a>
           <a class="sidebar-link" href="/leaderboard"
             ><svg><use href="#icon-trophy" /></svg><span data-i18n="ws.leaderboard">Leaderboard</span></a>
+          <button id="nav-tutorial" class="sidebar-link sidebar-action" type="button" data-tour-restart disabled>
+            <svg aria-hidden="true"><use href="#icon-help" /></svg><span data-i18n="ws.tutorial">Tutorial</span>
+          </button>
           <a class="sidebar-link" href="/settings"
             ><svg><use href="#icon-settings" /></svg><span data-i18n="ws.settings">Settings</span></a
           >
@@ -281,6 +288,9 @@ function bindNavigation() {
   $('nav-open').addEventListener('click', () => setNavOpen(true));
   $('nav-close').addEventListener('click', () => setNavOpen(false));
   $('nav-backdrop').addEventListener('click', () => setNavOpen(false));
+  $('nav-tutorial').addEventListener('click', () => {
+    if ($('dashboard-sidebar').classList.contains('is-open')) setNavOpen(false);
+  });
   $('profile-toggle').addEventListener('click', () => {
     setProfileOpen(!$('profile-menu').classList.contains('is-open'));
   });
