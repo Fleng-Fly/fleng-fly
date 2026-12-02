@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const content = (file) => JSON.parse(readFileSync(new URL(`../backend/app/db/content/${file}.json`, import.meta.url), 'utf8'));
 const { courses } = content('curriculum-a0-b2');

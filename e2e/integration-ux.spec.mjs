@@ -1,6 +1,6 @@
 // Real integrated UI checks: shared shell, responsive pages and persisted EN/UK.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const pages = [
   '/dashboard',

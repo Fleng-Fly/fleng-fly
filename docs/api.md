@@ -373,6 +373,14 @@ Invalid/stale token: 400; occupied address: 409. Both paths use `/api/v1`.
 `PATCH /users/me` rejects a different email with 409 EMAIL_CONFIRMATION_REQUIRED.
 See [authentication](authentication.md#fleng-10-securitystability--2026-11-16).
 
+### Welcome tour preference
+
+`GET /api/v1/users/me` returns `welcomeTour` as `null` until the tour is first offered.
+`PATCH /api/v1/users/me` accepts an optional `welcomeTour` object with integer
+`version` (1–10000), integer `step` (0–1000, zero-based) and `status`
+(`offered`, `active`, `skipped` or `completed`). Omitting the field preserves
+the stored state. Migration `20261202_1200` adds the nullable profile field.
+
 ## Placement Test MVP
 
 JWT-owned `/placement-test/attempts` start/history/resume, PUT answers and POST

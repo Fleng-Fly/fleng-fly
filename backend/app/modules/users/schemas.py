@@ -1,6 +1,7 @@
 """User/profile read dependency and endpoint schemas."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -8,6 +9,12 @@ from pydantic import EmailStr, Field, field_validator
 
 from app.core.levels import LearningLevel
 from app.core.schemas import CamelModel
+
+
+class WelcomeTour(CamelModel):
+    version: int = Field(ge=1, le=10000)
+    step: int = Field(ge=0, le=1000)
+    status: Literal["offered", "active", "skipped", "completed"]
 
 
 class UserResponse(CamelModel):
@@ -21,6 +28,7 @@ class UserResponse(CamelModel):
     daily_lessons_goal: int = 1
     daily_words_goal: int = 10
     timezone: str | None = None
+    welcome_tour: WelcomeTour | None = None
     created_at: datetime
 
 
@@ -32,6 +40,7 @@ class ProfileUpdate(CamelModel):
     daily_lessons_goal: int | None = Field(default=None, ge=1, le=10)
     daily_words_goal: int | None = Field(default=None, ge=1, le=100)
     timezone: str | None = Field(default=None, min_length=1, max_length=64)
+    welcome_tour: WelcomeTour | None = None
 
     @field_validator("timezone")
     @classmethod

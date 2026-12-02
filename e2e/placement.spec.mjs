@@ -1,6 +1,6 @@
 // Placement Test inside Courses, against the real backend (no mocked API responses).
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 async function register(page) {
   await page.goto('/register');

@@ -493,3 +493,14 @@ up and prepared in place; no migration or API/business-policy change is introduc
 - `scripts/test-reading.mjs`: content/grade/restore and workspace helper tests; `e2e/reading-workspace.spec.mjs`: browser journeys (header, text size, progress, test, local results, phones, Ukrainian).
 - Uses existing workspace, session, i18n, catalog and lesson styles; no backend or AI changes.
 - Browser-local progress is separate from server-verified XP and course completion.
+
+## Welcome tour
+
+- `frontend/js/welcome-tour.js` manages the modal, spotlight, responsive geometry,
+  keyboard navigation, persistence and handoff between pages.
+- `frontend/js/welcome-tour-steps.js` lists the real interfaces to highlight and
+  resolves a course and lesson from the published catalog.
+- The landing page offers the guest tour. Protected pages initialize the account
+  tour through `workspace.js`. Settings provides Restart Tutorial.
+- `profiles.welcome_tour` is read and written through the existing profile API.
+  See [state management](../docs/04-frontend/state-management.md#welcome-tour).

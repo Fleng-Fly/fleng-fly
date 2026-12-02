@@ -1,6 +1,6 @@
 // Session restore, task instructions, "I don't understand" and My Words against the real backend.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const LESSON = 'fleng-a0-classroom';
 

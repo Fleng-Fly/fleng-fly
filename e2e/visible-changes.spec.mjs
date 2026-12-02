@@ -1,7 +1,7 @@
 // What a learner actually sees after Learning Experience 2.0, starting from the first course
 // in the catalog (a seeded demo course), not only from the curriculum lessons.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 async function register(page) {
   await page.goto('/register');

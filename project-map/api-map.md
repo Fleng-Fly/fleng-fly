@@ -45,6 +45,9 @@ Response: `{ status: "ok", service: "backend", timestamp, database: "up" | "down
 | GET | `/users/me/settings` | bearer | ⬜ |
 | PATCH | `/users/me/settings` | bearer | ⬜ |
 
+`GET/PATCH /users/me` carries the authenticated learner’s `welcomeTour`
+preference with `version`, `step` and `status`. It is initially `null`.
+
 ## Courses
 
 | Method | Path | Auth | Status |

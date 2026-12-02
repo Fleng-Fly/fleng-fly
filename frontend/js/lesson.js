@@ -834,11 +834,13 @@ async function loadLesson() {
   try {
     const user = await requireSession({ throwOnUnavailable: true });
     if (!user) return;
+    const tourVisit = Object.hasOwn(user, 'welcomeTour')
+      && (await import('./welcome-tour.js')).isWelcomeTourVisit(user);
     setWorkspaceUser(user);
     const slug = queryParam('slug');
     if (!slug) throw new Error(t('lesson.noSlug'));
     const [lesson, current] = await Promise.all([getLesson(slug), getLessonProgress(slug)]);
-    const progress = current.startedAt ? current : await startLesson(slug);
+    const progress = current.startedAt || tourVisit ? current : await startLesson(slug);
     state.lesson = lesson;
     setWorkspaceAIContext(() => ({
       lessonId: state.lesson?.id,
@@ -853,7 +855,7 @@ async function loadLesson() {
       catch { /* The server still supplies attempt counts. */ }
     }
     state.index = restoreCursor();
-    saveCursor();
+    if (!tourVisit) saveCursor();
     state.drafts.clear();
     state.tileDrafts.clear();
     state.results.clear();
@@ -876,7 +878,7 @@ async function loadLesson() {
     $('lesson-content').hidden = false;
     renderHero();
     renderPreview();
-    void restorePendingSubmission(slug);
+    if (!tourVisit) void restorePendingSubmission(slug);
   } catch (error) {
     if (error?.status === 401) { window.location.replace('/login'); return; }
     showError(error);

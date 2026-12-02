@@ -2569,6 +2569,16 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
         }
       ],
       "title": "Timezone"
+    },
+    "welcomeTour": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/WelcomeTour"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "type": "object",
@@ -3184,6 +3194,16 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
       ],
       "title": "Timezone"
     },
+    "welcomeTour": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/WelcomeTour"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "createdAt": {
       "type": "string",
       "format": "date-time",
@@ -3469,6 +3489,44 @@ Generated from runtime FastAPI OpenAPI. Required fields, aliases, nullability, d
     "learned"
   ],
   "title": "VocabularyUpdate"
+}
+```
+
+## WelcomeTour
+
+```json
+{
+  "properties": {
+    "version": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 1.0,
+      "title": "Version"
+    },
+    "step": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Step"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "offered",
+        "active",
+        "skipped",
+        "completed"
+      ],
+      "title": "Status"
+    }
+  },
+  "type": "object",
+  "required": [
+    "version",
+    "step",
+    "status"
+  ],
+  "title": "WelcomeTour"
 }
 ```
 

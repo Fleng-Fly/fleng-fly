@@ -1,6 +1,6 @@
 // Core student journey against the real backend (docs/qa/e2e.md); no mocks, one learner per test.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const PASSWORD = 'e2e-correct-horse-battery';
 // Published seed course used for the journey (backend/app/db/seed.py).
