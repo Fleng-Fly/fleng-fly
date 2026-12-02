@@ -22,6 +22,15 @@ function alternateLayout(query) {
   return [...query].map((key) => target[source.indexOf(key)] ?? key).join('');
 }
 
+/** Display-only course title: drop a CEFR level the title repeats next to the level
+ * badge ("A2 — Elementary" → "Elementary", "Vocabulary Workshop A2" → "Vocabulary Workshop"). */
+export function courseDisplayTitle({ level, title }) {
+  if (!level) return title;
+  const code = level.replace(/[^\w]/g, '');
+  const repeated = new RegExp(`^${code}\\b\\s*[—–:·|-]?\\s*|\\s*[—–:·|-]?\\s*\\b${code}$`, 'giu');
+  return title.replace(repeated, '').trim() || title;
+}
+
 function searchWords(scoped, query) {
   const terms = query.split(' ');
   const exact = [], prefix = [], partial = [], context = [];
@@ -73,7 +82,10 @@ function render() {
     const row = el('article', 'word-row course-word-row');
     const copy = el('div', 'word-copy');
     const course = courses.get(word.courseId);
-    copy.append(el('small', undefined, [course ? `${course.level} · ${course.title}` : t('cw.course'), word.lessonTitle].filter(Boolean).join(' · ')), el('h3', undefined, word.word), el('p', undefined, word.translation));
+    const meta = el('small', 'course-word-meta');
+    if (course?.level) meta.append(el('span', 'course-word-level', course.level));
+    meta.append(el('span', undefined, [course ? courseDisplayTitle(course) : t('cw.course'), word.lessonTitle].filter(Boolean).join(' · ')));
+    copy.append(meta, el('h3', undefined, word.word), el('p', undefined, word.translation));
     if (word.example) copy.append(el('small', undefined, word.example));
     if (word.lessonSlug) {
       const link = el('a', 'dashboard-text-button', t('cw.openLesson', { lesson: word.lessonTitle || word.lessonSlug }));

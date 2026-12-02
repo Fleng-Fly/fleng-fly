@@ -117,6 +117,11 @@ test('Course Words pages real API data, filters by course, saves and opens exist
   });
   await source.evaluate();
   for (let i = 0; i < 100; i++) await Promise.resolve();
+  const { courseDisplayTitle } = source.namespace;
+  for (const [level, title, shown] of [['A0', 'A0 — Absolute Beginner', 'Absolute Beginner'], ['A2', 'Vocabulary Workshop A2', 'Vocabulary Workshop'],
+    ['B1', 'B1: Travel', 'Travel'], ['A1', 'English Foundations', 'English Foundations'], ['A1', 'A10 Course', 'A10 Course'], ['B2', 'B2', 'B2']]) {
+    assert.equal(courseDisplayTitle({ level, title }), shown);
+  }
   assert.equal(node('course-word-count').textContent, '25001 words');
   assert.deepEqual(calls, Array.from({ length: 26 }, (_, i) => ['', i * 1000]));
   assert.equal(all(node('course-word-list'), 'article').length, 100);
