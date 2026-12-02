@@ -235,7 +235,7 @@ test.describe('logout and private pages', () => {
     await expect(page.locator('.catalog-card').first()).toBeVisible();
     await page.locator('#profile-toggle').click();
     await page.locator('#profile-logout').click();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await page.waitForURL('/');
 
     // The server no longer knows this session, not just the page.
     expect((await page.request.get('/api/v1/users/me')).status()).toBe(401);
