@@ -500,6 +500,6 @@ up and prepared in place; no migration or API/business-policy change is introduc
 - `frontend/js/welcome-tour-steps.js` lists the real interfaces to highlight and
   resolves a course and lesson from the published catalog.
 - The landing page offers the guest tour. Protected pages initialize the account
-  tour through `workspace.js`. Settings provides Restart Tutorial.
+  tour through `workspace.js`. The shared sidebar and Settings both offer a replay.
 - `profiles.welcome_tour` is read and written through the existing profile API.
   See [state management](../docs/04-frontend/state-management.md#welcome-tour).

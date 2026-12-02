@@ -397,12 +397,15 @@ function createTour(key, user) {
   window.addEventListener('scroll', schedulePosition, { capture: true, passive: true, signal });
   window.addEventListener('fleng:language-changed', () => { if (view) render(view); }, { signal });
   window.addEventListener('pagehide', () => close({ restoreFocus: false }), { signal });
-  const restart = document.querySelector('#restart-tutorial');
-  restart?.addEventListener('click', () => {
+  function restart() {
     if (view) return;
     historyMarker(null);
     move(0, 1);
-  }, { signal });
+  }
+  for (const button of document.querySelectorAll('[data-tour-restart]')) {
+    button.addEventListener('click', restart, { signal });
+    button.disabled = false;
+  }
   restore();
   return {
     key,

@@ -18,6 +18,7 @@ Guests store their landing tour in `localStorage`. Signed-in learners use
 `welcomeTour` on their profile, with a per-account local fallback for unsynced
 changes. A same-tab `sessionStorage` handoff and a history marker on the active
 page allow the current step to resume on reload. A fresh sign-in does not open
-an already offered, interrupted, skipped or completed tour. Settings can restart it.
+an already offered, interrupted, skipped or completed tour. Tutorial in the
+desktop and mobile sidebar and Restart Tutorial in Settings both start at step one.
 
 [Section index](README.md) · [Documentation home](../README.md)
