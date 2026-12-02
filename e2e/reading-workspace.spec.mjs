@@ -92,11 +92,14 @@ test('the test: map, selection, checking, results, local storage and retry', asy
   const map = page.getByRole('list', { name: 'Questions' }).getByRole('link');
   await expect(map).toHaveCount(reading.questions.length);
   await expect(map.first()).toHaveAttribute('aria-label', 'Question 1: not answered');
+  await expect(page.locator('.reading-test-link')).toHaveText('Start the test');
 
   // Answer 1 wrong and the rest right: 9/10 passes.
   for (const [index, item] of reading.questions.entries()) {
     const choice = index === 0 ? (item.answer + 1) % item.options.length : item.answer;
     await question(page, index).locator('.reading-option').nth(choice).click();
+    // The panel's call to action follows the answers live, without a reload.
+    if (index === 0) await expect(page.locator('.reading-test-link')).toHaveText('Continue reading test');
   }
   await expect(question(page, 0).locator('.reading-option').nth((reading.questions[0].answer + 1) % reading.questions[0].options.length).locator('input')).toBeChecked();
   await expect(map.first()).toHaveAttribute('aria-label', 'Question 1: answered');

@@ -111,8 +111,11 @@
   grid-row: 1 / span 4;
   position: sticky;
   top: 1.5rem;
-  /* Ends above the floating Fleng AI button (bottom-right); scrolls inside when taller. */
-  max-height: calc(100vh - 7rem);
+  /* Ends above the floating Fleng AI button (bottom-right) even before scrolling, when the panel
+     still starts below the top bar (~6.5rem down); the contents list absorbs the height limit. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 11.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -122,6 +125,7 @@
   background: var(--reading-panel);
 }
 .reading-aside-section {
+  flex: none;
   padding: 1rem 1.15rem;
 }
 .reading-aside-section + .reading-aside-section {
@@ -219,11 +223,20 @@
   outline-offset: -3px;
 }
 
-/* Contents: the passage's paragraphs by their opening words. */
+/* Contents: the passage's paragraphs by their opening words. It takes the panel's free height
+   and scrolls inside it, so the panel has no empty band and the test section stays visible. */
+.reading-contents {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 9rem;
+}
 .reading-contents-list {
   display: grid;
+  flex: 1 1 auto;
+  align-content: start;
   gap: 0.1rem;
-  max-height: clamp(6rem, 100vh - 40rem, 18rem);
+  min-height: 0;
   margin: 0.6rem -0.5rem 0;
   padding: 0;
   overflow-y: auto;
@@ -770,6 +783,19 @@
   }
   .reading-aside-section {
     padding: 0.9rem 1rem;
+  }
+  /* Phones: the title and percentage get the full width; the meter sits beside the size control. */
+  .reading-page .reading-aside-progress > .reading-aside-row:first-child {
+    grid-column: 1 / -1;
+  }
+  .reading-aside-progress > .reading-meter {
+    grid-row: 2;
+    align-self: center;
+    margin-top: 0.6rem;
+  }
+  .reading-size-row {
+    grid-row: 2;
+    margin-top: 0.6rem;
   }
   .reading-aside-test {
     flex-direction: column;

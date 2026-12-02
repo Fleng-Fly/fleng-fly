@@ -184,13 +184,14 @@ function readerAside(reading, state, scaleTarget, onResize) {
     return anchor;
   });
   const status = el('p', 'reading-aside-status');
+  const testLink = link(t(testActionKey(state)), '#reading-test', 'lesson-button lesson-button-primary reading-test-link');
   testSection.append(
     el('h2', 'reading-aside-title', t('reading.test')),
     el('p', 'reading-aside-note', t('reading.testBreakdown', { choice: total - trueFalse, trueFalse })),
     el('p', 'reading-aside-note', t('reading.passRule')),
     map,
     status,
-    link(t(testActionKey(state)), '#reading-test', 'lesson-button lesson-button-primary reading-test-link'),
+    testLink,
   );
   aside.append(progressSection, contents, testSection);
 
@@ -218,6 +219,8 @@ function readerAside(reading, state, scaleTarget, onResize) {
         anchor.dataset.status = value;
         anchor.setAttribute('aria-label', t(`reading.map.${value}`, { number: index + 1 }));
       }
+      // The first answer turns "Start the test" into "Continue reading test" without a re-render.
+      testLink.textContent = t(testActionKey(state));
       const answered = state.answers.filter(value => value !== null).length;
       if (state.finished) {
         const grade = gradeReading(reading, state.answers);

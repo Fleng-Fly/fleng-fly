@@ -489,6 +489,7 @@ the SHA). Next: A1 lessons 11–15, then A2, B1, B2 per `docs/curriculum-expansi
 - Completed: browser-based A0–B2 reading practice with 30 passages and local progress.
 - Completed: editorial reading view (readable column, article header, reading progress line, persisted text size controls, final test CTA).
 - Completed (2026-12-01): reading workspace redesign — two-column layout with a sticky side panel (progress, text size, paragraph contents, question map, test link), compact comprehension test with clear selected/correct/incorrect states, phone layout; storage format and grading unchanged. E2E: `e2e/reading-workspace.spec.mjs`.
+- Completed (2026-12-02): reading UI polish — the side panel's test link follows answers live ("Start the test" → "Continue reading test"); the sticky panel ends above the floating Fleng AI button at 1280–1440px and its contents list fills the free height; phone progress row no longer wraps.
 - Next: structured headings/callouts would need a content-model change; server-side Reading progress remains out of scope (results stay in this browser).
 
 ## XP integrity — 2026-12-01
