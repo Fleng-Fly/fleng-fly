@@ -51,10 +51,13 @@
 .course-words-toolbar .word-search button[hidden] { display: none; }
 .course-words-toolbar .field { margin: 0; min-width: 0; flex: 1 1 260px; max-width: 480px; font-size: 12px; }
 .course-words-toolbar select { width: 100%; min-width: 0; min-height: 44px; margin-top: 6px; padding: 9px 12px; color: var(--fleng-lilac); background: #100c1e; border: 1px solid var(--fleng-border); border-radius: 8px; font: inherit; }
-.course-word-row { grid-template-columns: minmax(0,1fr) auto; }
+/* Course Words: a grid of compact cards instead of full-width rows, so the
+   actions sit under the copy rather than across an empty strip. */
+.course-word-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.course-word-row { grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr auto; align-items: start; gap: 14px; padding: 18px 18px 16px; }
 .course-word-row .word-copy small:first-child { margin: 0 0 6px; }
-/* Course Words card actions: one compact group, shared lesson-button base. */
-.course-word-row .word-row-actions { flex-wrap: nowrap; align-items: center; gap: 8px; }
+/* Card actions: one left-aligned group under the example, shared lesson-button base. */
+.course-word-row .word-row-actions { grid-column: 1; align-items: center; gap: 8px; }
 .course-word-row .word-row-actions .lesson-button { min-height: 38px; padding: 0 16px; border-radius: 9px; font-size: 12px; line-height: 1.2; white-space: nowrap; box-shadow: none; }
 .course-word-row .word-row-actions .lesson-button-secondary { color: var(--fleng-lilac); background: var(--fleng-raised); border-color: rgba(194,158,248,.3); }
 .course-word-row .word-row-actions .lesson-button-secondary:not(:disabled):hover { background: #241c42; border-color: rgba(194,158,248,.5); }
@@ -65,8 +68,7 @@
 .course-word-row .word-row-actions .lesson-button:focus-visible { outline: 2px solid var(--fleng-lilac); outline-offset: 2px; }
 .course-word-row .word-row-actions .lesson-button:disabled { cursor: default; opacity: .6; transform: none; box-shadow: none; }
 @media(max-width:600px) {
-  .course-word-row { grid-template-columns: minmax(0,1fr); }
-  .course-word-row .word-row-actions { grid-column: 1; flex-wrap: wrap; }
+  .course-word-row { padding: 15px; }
   .course-word-row .word-row-actions .lesson-button { flex: 1 1 auto; min-height: 44px; }
   .course-words-toolbar select { font-size: 16px; }
 }
