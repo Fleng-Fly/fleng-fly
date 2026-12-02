@@ -21,7 +21,8 @@ test('confirmed Placement result survives reload and supports review and retake 
   const result = page.locator('#placement-result');
   await expect(result).toBeHidden();
   for (let answered = 1; answered <= 36; answered++) {
-    await page.locator('#placement-question input').first().check();
+    // Selecting a radio advances immediately and replaces the checked input.
+    await page.locator('#placement-question input').first().click();
     if (answered < 36) await expect(page.locator('#placement-saved')).toContainText(`${answered} of 36`);
   }
   await expect(result).toBeVisible();
