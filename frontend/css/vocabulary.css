@@ -3,7 +3,7 @@
 .word-stat strong { display: block; color: var(--fleng-lilac); font-size: 24px; font-weight: 600; }
 .word-stat span { color: var(--fleng-muted); font-size: 11px; }
 .word-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; padding: 16px; border: 1px solid var(--fleng-border); border-radius: 12px; background: var(--fleng-surface); }
-.word-filters,.word-modes { display: flex; flex-wrap: wrap; gap: 7px; }
+.word-filters,.word-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .word-filters button,.word-modes button { border: 1px solid var(--fleng-border); border-radius: 8px; background: #171029; padding: 9px 13px; color: var(--fleng-muted); font-size: 11px; cursor: pointer; min-height: 37px; }
 .word-filters button[aria-pressed=true] { color: white; background: #51206b; border-color: #a448cc; }
 .word-search { display: flex; align-items: center; gap: 9px; border: 1px solid var(--fleng-border); border-radius: 8px; padding: 5px 12px; background: #100c1e; }
@@ -55,26 +55,40 @@
 .course-words-toolbar .word-search button[hidden] { display: none; }
 .course-words-toolbar .field { margin: 0; min-width: 0; flex: 1 1 260px; max-width: 480px; font-size: 12px; }
 .course-words-toolbar select { width: 100%; min-width: 0; min-height: 44px; margin-top: 6px; padding: 9px 12px; color: var(--fleng-lilac); background: #100c1e; border: 1px solid var(--fleng-border); border-radius: 8px; font: inherit; }
-/* Course Words: a grid of compact cards instead of full-width rows, so the
-   actions sit under the copy rather than across an empty strip. */
-.course-word-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
-.course-word-row { grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr auto; align-items: start; gap: 14px; padding: 18px 18px 16px; }
-/* Card metadata: one muted level badge, then the course title without a repeated level. */
-.course-word-row .word-copy .course-word-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; }
-.course-word-level { flex: none; padding: 2px 7px; color: var(--fleng-muted); background: rgba(194,158,248,.08); border: 1px solid var(--fleng-border); border-radius: 6px; font-size: 10px; font-weight: 600; line-height: 1.3; letter-spacing: .04em; }
-/* Card actions: one left-aligned group under the example, shared lesson-button base. */
-.course-word-row .word-row-actions { grid-column: 1; align-items: center; gap: 8px; }
-.course-word-row .word-row-actions .lesson-button { min-height: 38px; padding: 0 16px; border-radius: 9px; font-size: 12px; line-height: 1.2; white-space: nowrap; box-shadow: none; }
-.course-word-row .word-row-actions .lesson-button-secondary { color: var(--fleng-lilac); background: var(--fleng-raised); border-color: rgba(194,158,248,.3); }
-.course-word-row .word-row-actions .lesson-button-secondary:not(:disabled):hover { background: #241c42; border-color: rgba(194,158,248,.5); }
-.course-word-row .word-row-actions .lesson-button-primary { background: linear-gradient(105deg,#8f2bc2,#6330bd); border-color: rgba(227,217,252,.12); }
-.course-word-row .word-row-actions .lesson-button-primary:not(:disabled):hover { background: var(--fleng-accent); }
-.course-word-row .word-row-actions .lesson-button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(118,48,213,.22); }
-.course-word-row .word-row-actions .lesson-button:not(:disabled):active { transform: none; box-shadow: none; filter: brightness(.92); }
+/* Course Words cards — one dictionary-entry composition:
+   meta line (level badge + quiet course/lesson) → headword → translation →
+   example as a quoted aside → quiet lesson link, then a hairline-separated
+   action footer pinned to the bottom so footers line up across a grid row.
+   Columns stay >= 320px wide (3 at 1440px) instead of squeezing in a fourth. */
+.section-heading:has(+ .course-word-list) { margin-bottom: 12px; }
+.course-word-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.course-word-row { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 18px 20px 16px; background: linear-gradient(165deg,#1a1330,#110d1f 70%); border-color: rgba(194,158,248,.12); border-radius: 14px; }
+.course-word-row:hover { border-color: rgba(194,158,248,.24); }
+.course-word-row .word-copy { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; }
+.course-word-row .word-copy .course-word-meta { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 14px; color: #8f82a6; font-size: 11px; line-height: 1.4; }
+.course-word-row .course-word-meta > span:not(.course-word-level) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.course-word-level { flex: none; padding: 2px 7px; color: #cdbdf0; background: rgba(194,158,248,.08); border: 1px solid rgba(194,158,248,.18); border-radius: 6px; font-size: 10px; font-weight: 600; line-height: 1.3; letter-spacing: .04em; }
+.course-word-row .word-copy h3 { margin: 0; color: #fbf8ff; font-size: 22px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; }
+.course-word-row .word-copy p { margin: 5px 0 0; color: #d6c9ee; font-size: 14px; line-height: 1.4; }
+.course-word-row .word-copy small:not(.course-word-meta) { margin: 12px 0 0; padding-left: 10px; border-left: 2px solid rgba(194,158,248,.22); color: #a294b9; font-size: 12px; font-style: italic; line-height: 1.5; }
+.course-word-row .word-copy .dashboard-text-button { max-width: 100%; margin-top: 10px; padding: 0; overflow: hidden; color: #9d8bc0; font-size: 11.5px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.course-word-row .word-copy .dashboard-text-button:hover { color: var(--fleng-lilac); text-decoration: underline; }
+.course-word-row .word-copy .dashboard-text-button:focus-visible { outline: 2px solid var(--fleng-lilac); outline-offset: 2px; border-radius: 3px; }
+/* Action footer: same two buttons, set apart by a hairline, never stretching the card. */
+.course-word-row .word-row-actions { flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(194,158,248,.1); }
+.course-word-row .word-row-actions .lesson-button { min-height: 34px; padding: 0 14px; border-radius: 9px; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; box-shadow: none; }
+.course-word-row .word-row-actions .lesson-button-secondary { color: #d6c9ee; background: transparent; border-color: rgba(194,158,248,.22); }
+.course-word-row .word-row-actions .lesson-button-secondary:not(:disabled):hover { color: var(--fleng-lilac); background: rgba(194,158,248,.08); border-color: rgba(194,158,248,.4); }
+.course-word-row .word-row-actions .lesson-button-primary { background: linear-gradient(105deg,#7a2fb0,#5531ad); border-color: rgba(227,217,252,.1); }
+.course-word-row .word-row-actions .lesson-button-primary:not(:disabled):hover { background: linear-gradient(105deg,#8a35c4,#6038c0); }
+.course-word-row .word-row-actions .lesson-button:not(:disabled):hover { transform: none; box-shadow: none; }
+.course-word-row .word-row-actions .lesson-button:not(:disabled):active { filter: brightness(.92); }
 .course-word-row .word-row-actions .lesson-button:focus-visible { outline: 2px solid var(--fleng-lilac); outline-offset: 2px; }
-.course-word-row .word-row-actions .lesson-button:disabled { cursor: default; opacity: .6; transform: none; box-shadow: none; }
+.course-word-row .word-row-actions .lesson-button:disabled { cursor: default; opacity: .55; }
 @media(max-width:600px) {
-  .course-word-row { padding: 15px; }
-  .course-word-row .word-row-actions .lesson-button { flex: 1 1 auto; min-height: 44px; }
+  .course-word-list { gap: 10px; }
+  .course-word-row { padding: 16px 16px 14px; }
+  .course-word-row .word-copy h3 { font-size: 20px; }
+  .course-word-row .word-row-actions .lesson-button { flex: 1 1 auto; min-height: 42px; }
   .course-words-toolbar select { font-size: 16px; }
 }
