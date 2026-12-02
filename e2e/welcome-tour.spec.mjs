@@ -48,6 +48,24 @@ test('first sign-in, skip, account persistence across browsers and restart', asy
   }
 });
 
+test('the welcome dialog blocks background clicks only while it is open', async ({ page }) => {
+  await page.goto('/');
+  const dialog = page.getByRole('dialog', { name: 'Welcome to Fleng English!' });
+  const registerLink = page.locator('.hero a[href="/register"]');
+  await expect(dialog).toBeVisible();
+  const box = await registerLink.boundingBox();
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+  await page.mouse.click(point.x, point.y);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click();
+  await expect(page.locator('.welcome-tour')).toHaveCount(0);
+  await registerLink.click();
+  await expect(page).toHaveURL(/\/register$/);
+});
+
 test('visits real steps, supports back and reload, and completes on mobile', async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 390, height: 700 });

@@ -504,3 +504,5 @@ up and prepared in place; no migration or API/business-policy change is introduc
   tour through `workspace.js`. The shared sidebar and Settings both offer a replay.
 - `profiles.welcome_tour` is read and written through the existing profile API.
   See [state management](../docs/04-frontend/state-management.md#welcome-tour).
+- `e2e/fixtures.mjs` dismisses the first-visit modal for feature specs including Reading.
+  `e2e/welcome-tour.spec.mjs` exercises the unmodified first-visit experience and Tutorial replay.

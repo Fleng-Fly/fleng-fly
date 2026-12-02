@@ -56,9 +56,11 @@ Settings (environment variables):
 
 ## Limits
 
-- **Not in CI yet.** `.github/workflows/database.yml` does not install Node dependencies or the
-  browser. Adding it needs a pnpm install and `playwright install --with-deps chromium` step.
-- Chromium and a desktop viewport only. No mobile viewport, no Firefox or WebKit.
+- CI installs the Chromium headless shell and runs `npm run test:e2e -- --workers=2`.
+- Feature specs such as Reading use `e2e/fixtures.mjs` to dismiss the first-visit modal via its
+  Skip button. The dedicated Welcome Tour spec uses a fresh Playwright context and covers desktop
+  and mobile viewports, including click interception and cleanup, persistence, and replay.
+- Browser coverage uses Chromium. Mobile coverage uses emulated viewports.
 - The tests depend on the seed catalog text ("English Foundations", "Hello").
 - Not covered: vocabulary review, AI tutor, password reset, settings, the A0–B2 lessons. Streaks and
   achievements were not tested.

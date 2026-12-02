@@ -47,7 +47,9 @@
       (`backend/tests/test_frontend.py`); same-origin CSRF origin behaviour.
 - [x] Playwright (`e2e/`, `npm run test:e2e`): register/login/logout, catalog, course → lesson,
       correct/incorrect answers, saved progress, once-only XP, private-page protection.
-      See `docs/qa/e2e.md`. Not yet in CI.
+      See `docs/qa/e2e.md`. CI runs the Chromium suite with two workers.
+- [x] Use the shared Welcome Tour dismissal fixture for Reading and cover modal click interception
+      and cleanup separately in the Welcome Tour browser spec.
 - [ ] Playwright: vocabulary review, AI tutor turn.
 - [ ] Accessibility checks (axe) on key screens.
 

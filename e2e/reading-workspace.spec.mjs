@@ -1,7 +1,7 @@
 // Reading workspace in a real browser: article header, text size, progress and contents,
 // the comprehension test, local results, and phone layouts. Progress stays in localStorage.
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.mjs';
 
 const TEXT_ID = 'b1-01';
 // The passage, its questions and the next text, read from the module the page itself loads.

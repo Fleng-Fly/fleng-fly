@@ -144,17 +144,21 @@ test('text auto-check and Enter produce only one submission', async ({ page }) =
 });
 
 test('network failure permits retry and a lost committed response is reconciled', async ({ page }) => {
+  let submissions = 0;
+  // Keep interception enabled while the browser reads progress after each failure.
+  await page.route(answerRoute, async (route) => {
+    if (++submissions === 2) {
+      expect((await route.fetch()).ok()).toBe(true);
+    }
+    await route.abort();
+  });
   await open(page);
-  await page.route(answerRoute, (route) => route.abort(), { times: 1 });
   await choice(page, 'has');
   await expect(card(page).locator('.lesson-feedback')).toHaveClass(/is-error/);
   expect((await progress(page)).exercises[0].attempts).toBe(0);
-  await page.route(answerRoute, async (route) => {
-    expect((await route.fetch()).ok()).toBe(true);
-    await route.abort();
-  }, { times: 1 });
   await card(page).getByRole('button', { name: 'Retry checking' }).click();
   await question(page, 2);
+  expect(submissions).toBe(2);
   expect((await progress(page)).exercises[0]).toMatchObject({ attempts: 1, completed: true });
 });
 
